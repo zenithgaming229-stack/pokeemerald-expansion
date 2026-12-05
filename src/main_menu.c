@@ -41,6 +41,20 @@
 #include "window.h"
 #include "mystery_gift_menu.h"
 
+static const u8 sOracleWelcome[] = _("Welcome to the world of POKéMON!\p"
+    "My name is SAKURA.\n"
+    "I study the POKéMON of HOSHIN.\p");
+static const u8 sOracleMainSpeech[] = _("Our region is home to ancient\n"
+    "shrines and countless POKéMON.\p"
+    "Strange lights have appeared\n"
+    "across HOSHIN recently.\p"
+    "Could the ancient ORACLE\n"
+    "be awakening?\p");
+static const u8 sOracleReady[] = _("Your adventure begins today!\p"
+    "Meet new friends, discover POKéMON,\n"
+    "and uncover the secrets of HOSHIN!\p");
+
+
 /*
  * Main menu state machine
  * -----------------------
@@ -1367,7 +1381,7 @@ static void Task_NewGameBirchSpeech_WaitForSpriteFadeInWelcome(u8 taskId)
             PutWindowTilemap(0);
             CopyWindowToVram(0, COPYWIN_GFX);
             NewGameBirchSpeech_ClearWindow(0);
-            StringExpandPlaceholders(gStringVar4, gText_Birch_Welcome);
+            StringExpandPlaceholders(gStringVar4, sOracleWelcome);
             AddTextPrinterForMessage(TRUE);
             gTasks[taskId].func = Task_NewGameBirchSpeech_ThisIsAPokemon;
         }
@@ -1389,7 +1403,7 @@ static void Task_NewGameBirchSpeech_MainSpeech(u8 taskId)
 {
     if (!RunTextPrintersAndIsPrinter0Active())
     {
-        StringExpandPlaceholders(gStringVar4, gText_Birch_MainSpeech);
+        StringExpandPlaceholders(gStringVar4, sOracleMainSpeech);
         AddTextPrinterForMessage(TRUE);
         gTasks[taskId].func = Task_NewGameBirchSpeech_AndYouAre;
     }
@@ -1757,7 +1771,7 @@ static void Task_NewGameBirchSpeech_AreYouReady(u8 taskId)
         gTasks[taskId].tPlayerSpriteId = spriteId;
         NewGameBirchSpeech_StartFadeInTarget1OutTarget2(taskId, 2);
         NewGameBirchSpeech_StartFadePlatformOut(taskId, 1);
-        StringExpandPlaceholders(gStringVar4, gText_Birch_AreYouReady);
+        StringExpandPlaceholders(gStringVar4, sOracleReady);
         AddTextPrinterForMessage(TRUE);
         gTasks[taskId].func = Task_NewGameBirchSpeech_ShrinkPlayer;
     }
