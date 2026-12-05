@@ -13,3 +13,11 @@ Hoshin region, ancient Oracle prophecy, mysterious lights and shiny Pokemon near
 4. Test first playable chapter before expanding region.
 
 All proposed story details remain subject to user approval. Keep compiled ROMs out of public repository.
+
+
+## Approved title screen direction
+- Arceus above an ancient Japanese shrine, with Dialga, Palkia and Giratina.
+- Mountain backdrop and cherry blossoms; English Pokemon Shiny Oracle title and Press Start prompt.
+- Target 240 x 160 GBA display; palette and tile budgets must be checked before integration.
+- Proposed effects: golden light, falling petals and subtle energy animation.
+- Status: design approved; graphics, animation and ROM integration pending.
