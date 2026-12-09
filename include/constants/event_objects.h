@@ -569,6 +569,8 @@ enum
 #define OBJ_EVENT_PAL_TAG_METEORITE               0x1131
 #define OBJ_EVENT_PAL_TAG_SEAGALLOP               0x1132
 #define OBJ_EVENT_PAL_TAG_SS_ANNE                 0x1133
+#define OBJ_EVENT_PAL_TAG_REN                     0x1134
+#define OBJ_EVENT_PAL_TAG_HIKARI                  0x1135
 
 #if OW_FOLLOWERS_POKEBALLS
 // Vanilla
