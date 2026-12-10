@@ -16,6 +16,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "trig.h"
+#include "util.h"
 #include "title_screen.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -25,7 +26,8 @@
 #define BERRY_UPDATE_BUTTON_COMBO (B_BUTTON | SELECT_BUTTON)
 #define TITLE_SCREEN_MAP_BLOCK 31
 #define TITLE_PETAL_TAG 1000
-#define TITLE_CREDIT_HOLD_FRAMES 100
+#define TITLE_TEXT_PALETTE_START 252
+#define TITLE_TEXT_PALETTE_COUNT 4
 
 static const u16 sShinyOracleTitleTiles[] = INCGFX_U16("graphics/title_screen/shiny_oracle.png", ".8bpp");
 static const u16 sShinyOracleTitlePalette[] = INCGFX_U16("graphics/title_screen/shiny_oracle.png", ".gbapal");
@@ -65,14 +67,12 @@ static const struct SpriteTemplate sTitlePetalTemplate =
     .callback = SpriteCB_TitlePetal,
 };
 
-static void CB2_HandleCreditScreen(void);
 static void CB2_ShowAnimatedTitle(void);
 static void CB2_HandleTitleScreen(void);
 static void CB2_GoToMainMenu(void);
 static void CB2_GoToClearSaveDataScreen(void);
 static void CB2_GoToResetRtcScreen(void);
 static void CB2_GoToBerryFixScreen(void);
-static void CB2_GoToCopyrightScreen(void);
 
 const u16 gTitleScreenAlphaBlend[64] =
 {
@@ -143,27 +143,27 @@ static void LoadTitleBackground(const u16 *tiles, u32 tileSize, const u16 *palet
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_BG0_ON);
 }
 
-void CB2_InitTitleScreen(void)
+void LoadShinyOracleCreditScreen(void)
 {
-    if (IS_FRLG)
-    {
-        CB2_InitTitleScreenFrlg();
-        return;
-    }
-
     LoadTitleBackground(sShinyOracleCreditTiles, sizeof(sShinyOracleCreditTiles),
                         sShinyOracleCreditPalette, sizeof(sShinyOracleCreditPalette));
     BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
-    SetMainCallback2(CB2_HandleCreditScreen);
 }
 
-static void CB2_HandleCreditScreen(void)
+void CB2_InitTitleScreen(void)
 {
-    if (JOY_NEW(A_BUTTON | START_BUTTON) || (!UpdatePaletteFade() && ++gMain.state >= TITLE_CREDIT_HOLD_FRAMES))
-    {
-        BeginNormalPaletteFade(PALETTES_ALL, 0, gPaletteFade.y, 16, RGB_BLACK);
-        SetMainCallback2(CB2_ShowAnimatedTitle);
-    }
+    if (IS_FRLG)
+        CB2_InitTitleScreenFrlg();
+    else
+        CB2_ShowAnimatedTitle();
+}
+
+void AnimateShinyOracleText(void)
+{
+    u8 phase = gMain.vblankCounter2 * 3;
+    u32 brightness = 6 + Sin(phase, 6);
+
+    BlendPalette(TITLE_TEXT_PALETTE_START, TITLE_TEXT_PALETTE_COUNT, brightness, RGB(26, 16, 10));
 }
 
 static void SpriteCB_TitlePetal(struct Sprite *sprite)
@@ -214,7 +214,8 @@ static void CB2_HandleTitleScreen(void)
 {
     AnimateSprites();
     BuildOamBuffer();
-    UpdatePaletteFade();
+    if (!UpdatePaletteFade())
+        AnimateShinyOracleText();
     if (QUICKSTART && JOY_NEW(SELECT_BUTTON))
         Quickstart();
 
@@ -242,8 +243,8 @@ static void CB2_HandleTitleScreen(void)
     }
     else if ((gMPlayInfo_BGM.status & 0xFFFF) == 0)
     {
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_WHITEALPHA);
-        SetMainCallback2(CB2_GoToCopyrightScreen);
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        SetMainCallback2(CB2_ShowAnimatedTitle);
     }
 }
 
@@ -251,12 +252,6 @@ static void CB2_GoToMainMenu(void)
 {
     if (!UpdatePaletteFade())
         SetMainCallback2(CB2_InitMainMenu);
-}
-
-static void CB2_GoToCopyrightScreen(void)
-{
-    if (!UpdatePaletteFade())
-        SetMainCallback2(CB2_InitCopyrightScreenAfterTitleScreen);
 }
 
 static void CB2_GoToClearSaveDataScreen(void)
