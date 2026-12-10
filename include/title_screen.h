@@ -5,6 +5,7 @@ extern const u16 gTitleScreenAlphaBlend[64];
 
 void LoadShinyOracleCreditScreen(void);
 void AnimateShinyOracleText(void);
+void CB2_InitShinyOracleOpening(void);
 void CB2_InitTitleScreen(void);
 void CB2_InitTitleScreenFrlg(void);
 

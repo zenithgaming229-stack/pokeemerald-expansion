@@ -1085,7 +1085,7 @@ static u8 SetUpCopyrightScreen(void)
     case COPYRIGHT_START_INTRO:
         if (UpdatePaletteFade())
             break;
-        SetMainCallback2(CB2_InitTitleScreen);
+        SetMainCallback2(CB2_InitShinyOracleOpening);
         if (gMultibootProgramStruct.gcmb_field_2 != 0)
         {
             if (gMultibootProgramStruct.gcmb_field_2 == 2)

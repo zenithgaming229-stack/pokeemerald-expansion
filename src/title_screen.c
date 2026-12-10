@@ -56,6 +56,37 @@ static const struct OamData sTitlePetalOam =
     .size = SPRITE_SIZE(8x8),
 };
 
+#define ORACLE_LIGHT_TAG 1003
+#define ORACLE_LIGHT_COUNT 3
+#define ORACLE_RING_COUNT 12
+#define ORACLE_AWAKEN_FRAME 110
+#define ORACLE_END_FRAME 205
+
+static const u16 sOracleShrineTiles[] = INCGFX_U16("graphics/title_screen/oracle_shrine.png", ".8bpp");
+static const u16 sOracleShrinePalette[] = INCGFX_U16("graphics/title_screen/oracle_shrine.png", ".gbapal");
+static const u32 sOracleLightTiles[] =
+{
+    0x00020000, 0x00020000, 0x00212000, 0x22111220,
+    0x00212000, 0x00020000, 0x00020000, 0x00000000,
+};
+static const struct SpriteSheet sOracleLightSheet =
+{
+    sOracleLightTiles, sizeof(sOracleLightTiles), ORACLE_LIGHT_TAG,
+};
+static const u16 sOracleHiddenCaption[TITLE_TEXT_PALETTE_COUNT] =
+{
+    RGB(2, 1, 4), RGB(2, 1, 4), RGB(2, 1, 4), RGB(2, 1, 4),
+};
+static const u16 sOracleLightPalettes[][16] =
+{
+    { RGB_BLACK, RGB(26, 31, 31), RGB(8, 20, 31) },
+    { RGB_BLACK, RGB(31, 26, 31), RGB(25, 10, 25) },
+    { RGB_BLACK, RGB(31, 31, 23), RGB(31, 18, 6) },
+};
+static EWRAM_DATA u8 sOracleSpriteIds[ORACLE_LIGHT_COUNT + ORACLE_RING_COUNT] = {0};
+
+static void CB2_AnimateOracleOpening(void);
+
 static void SpriteCB_TitlePetal(struct Sprite *sprite);
 static const struct SpriteTemplate sTitlePetalTemplate =
 {
@@ -141,6 +172,112 @@ static void LoadTitleBackground(const u16 *tiles, u32 tileSize, const u16 *palet
     EnableInterrupts(INTR_FLAG_VBLANK);
     SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(TITLE_SCREEN_MAP_BLOCK) | BGCNT_256COLOR | BGCNT_TXT256x256);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_BG0_ON);
+}
+
+void CB2_InitShinyOracleOpening(void)
+{
+    struct SpriteTemplate lightTemplate = sTitlePetalTemplate;
+    u32 i;
+
+    LoadTitleBackground(sOracleShrineTiles, sizeof(sOracleShrineTiles),
+                        sOracleShrinePalette, sizeof(sOracleShrinePalette));
+    SetVBlankCallback(NULL);
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    gReservedSpritePaletteCount = 0;
+    LoadSpriteSheet(&sOracleLightSheet);
+    for (i = 0; i < ORACLE_LIGHT_COUNT; i++)
+    {
+        struct SpritePalette palette = { sOracleLightPalettes[i], TITLE_PETAL_TAG + i };
+        LoadSpritePalette(&palette);
+    }
+
+    lightTemplate.tileTag = ORACLE_LIGHT_TAG;
+    lightTemplate.callback = SpriteCallbackDummy;
+    for (i = 0; i < ARRAY_COUNT(sOracleSpriteIds); i++)
+    {
+        u32 color = i < ORACLE_LIGHT_COUNT ? i : ORACLE_LIGHT_COUNT - 1;
+        lightTemplate.paletteTag = TITLE_PETAL_TAG + color;
+        sOracleSpriteIds[i] = CreateSprite(&lightTemplate, 0, 0, 0);
+        if (sOracleSpriteIds[i] < MAX_SPRITES)
+            gSprites[sOracleSpriteIds[i]].invisible = TRUE;
+    }
+
+    BuildOamBuffer();
+    LoadPalette(sOracleHiddenCaption, TITLE_TEXT_PALETTE_START, sizeof(sOracleHiddenCaption));
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+    SetVBlankCallback(VBlankCB_TitleScreen);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_BG0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
+    SetMainCallback2(CB2_AnimateOracleOpening);
+}
+
+static void CB2_AnimateOracleOpening(void)
+{
+    static const s16 startX[] = { -5, DISPLAY_WIDTH + 5, DISPLAY_WIDTH / 2 };
+    static const s16 startY[] = { 36, 48, -8 };
+    const s16 altarX = DISPLAY_WIDTH / 2;
+    const s16 altarY = 90;
+    u32 frame = ++gMain.state;
+    u32 i;
+
+    if (JOY_NEW(A_BUTTON | START_BUTTON | B_BUTTON) || frame == ORACLE_END_FRAME)
+    {
+        BeginNormalPaletteFade(PALETTES_ALL, 0, gPaletteFade.y, 16, RGB_BLACK);
+        SetMainCallback2(CB2_ShowAnimatedTitle);
+        return;
+    }
+    if (frame == 34)
+        PlaySE(SE_M_REFLECT);
+    if (frame == ORACLE_AWAKEN_FRAME)
+        PlaySE(SE_SHINY);
+    if (frame == ORACLE_AWAKEN_FRAME + 12)
+        LoadPalette(&sOracleShrinePalette[TITLE_TEXT_PALETTE_START], TITLE_TEXT_PALETTE_START, sizeof(sOracleHiddenCaption));
+
+    if (!UpdatePaletteFade())
+    {
+        u32 sinceAwakening = frame > ORACLE_AWAKEN_FRAME ? frame - ORACLE_AWAKEN_FRAME : 0;
+        u8 glow = sinceAwakening < 32 && frame >= ORACLE_AWAKEN_FRAME ? (32 - sinceAwakening) / 4 : 0;
+
+        BlendPalettes(0xFFFF, glow, RGB(31, 23, 9));
+        if (frame >= ORACLE_AWAKEN_FRAME + 12 && frame < ORACLE_AWAKEN_FRAME + 36)
+        {
+            u8 hidden = 16 - (frame - ORACLE_AWAKEN_FRAME - 12) * 16 / 24;
+            BlendPalette(TITLE_TEXT_PALETTE_START, TITLE_TEXT_PALETTE_COUNT, hidden, RGB(2, 1, 4));
+        }
+    }
+
+    for (i = 0; i < ARRAY_COUNT(sOracleSpriteIds); i++)
+    {
+        struct Sprite *sprite;
+        if (sOracleSpriteIds[i] >= MAX_SPRITES)
+            continue;
+        sprite = &gSprites[sOracleSpriteIds[i]];
+        if (i < ORACLE_LIGHT_COUNT)
+        {
+            s32 progress = (s32)frame - 16 - (s32)i * 12;
+            sprite->invisible = progress < 0 || frame >= ORACLE_AWAKEN_FRAME;
+            if (!sprite->invisible)
+            {
+                s32 duration = ORACLE_AWAKEN_FRAME - 16 - i * 12;
+                s32 angle = progress * 128 / duration;
+                s32 travel = 128 - Cos(angle, 128);
+                sprite->x = startX[i] + (altarX - startX[i]) * travel / 256;
+                sprite->y = startY[i] + (altarY - startY[i]) * travel / 256 - Sin(angle, 18);
+            }
+        }
+        else
+        {
+            s32 spread = (s32)frame - ORACLE_AWAKEN_FRAME;
+            u8 angle = (i - ORACLE_LIGHT_COUNT) * 256 / ORACLE_RING_COUNT;
+            sprite->invisible = spread < 0 || spread >= 35;
+            if (!sprite->invisible)
+            {
+                sprite->x = altarX + Cos(angle, 4 + spread * 2);
+                sprite->y = altarY + Sin(angle, 2 + spread);
+            }
+        }
+    }
+    BuildOamBuffer();
 }
 
 void LoadShinyOracleCreditScreen(void)
