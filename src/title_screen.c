@@ -3,6 +3,7 @@
 #include "clear_save_data_menu.h"
 #include "config/quickstart.h"
 #include "event_data.h"
+#include "event_object_movement.h"
 #include "gba/m4a_internal.h"
 #include "gpu_regs.h"
 #include "intro.h"
@@ -18,6 +19,8 @@
 #include "trig.h"
 #include "util.h"
 #include "title_screen.h"
+#include "constants/event_object_movement.h"
+#include "constants/event_objects.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -61,7 +64,11 @@ static const struct OamData sTitlePetalOam =
 #define ORACLE_RING_COUNT 12
 #define ORACLE_AWAKEN_FRAME 110
 #define ORACLE_END_FRAME 205
+#define ORACLE_BRIDGE_END_FRAME 194
+#define ORACLE_BRIDGE_DECK_Y 115
 
+static const u16 sOracleBridgeTiles[] = INCGFX_U16("graphics/title_screen/oracle_bridge.png", ".8bpp");
+static const u16 sOracleBridgePalette[] = INCGFX_U16("graphics/title_screen/oracle_bridge.png", ".gbapal");
 static const u16 sOracleShrineTiles[] = INCGFX_U16("graphics/title_screen/oracle_shrine.png", ".8bpp");
 static const u16 sOracleShrinePalette[] = INCGFX_U16("graphics/title_screen/oracle_shrine.png", ".gbapal");
 static const u32 sOracleLightTiles[] =
@@ -86,6 +93,8 @@ static const u16 sOracleLightPalettes[][16] =
 static EWRAM_DATA u8 sOracleSpriteIds[ORACLE_LIGHT_COUNT + ORACLE_RING_COUNT] = {0};
 
 static void CB2_AnimateOracleOpening(void);
+static void CB2_InitOracleBridge(void);
+static void CB2_AnimateOracleBridge(void);
 
 static void SpriteCB_TitlePetal(struct Sprite *sprite);
 static const struct SpriteTemplate sTitlePetalTemplate =
@@ -145,6 +154,7 @@ const u16 gTitleScreenAlphaBlend[64] =
 static void VBlankCB_TitleScreen(void)
 {
     LoadOam();
+    ProcessSpriteCopyRequests();
     TransferPlttBuffer();
 }
 
@@ -174,6 +184,18 @@ static void LoadTitleBackground(const u16 *tiles, u32 tileSize, const u16 *palet
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_BG0_ON);
 }
 
+static void LoadOracleLightSprites(void)
+{
+    u32 i;
+
+    LoadSpriteSheet(&sOracleLightSheet);
+    for (i = 0; i < ORACLE_LIGHT_COUNT; i++)
+    {
+        struct SpritePalette palette = { sOracleLightPalettes[i], TITLE_PETAL_TAG + i };
+        LoadSpritePalette(&palette);
+    }
+}
+
 void CB2_InitShinyOracleOpening(void)
 {
     struct SpriteTemplate lightTemplate = sTitlePetalTemplate;
@@ -185,12 +207,7 @@ void CB2_InitShinyOracleOpening(void)
     ResetSpriteData();
     FreeAllSpritePalettes();
     gReservedSpritePaletteCount = 0;
-    LoadSpriteSheet(&sOracleLightSheet);
-    for (i = 0; i < ORACLE_LIGHT_COUNT; i++)
-    {
-        struct SpritePalette palette = { sOracleLightPalettes[i], TITLE_PETAL_TAG + i };
-        LoadSpritePalette(&palette);
-    }
+    LoadOracleLightSprites();
 
     lightTemplate.tileTag = ORACLE_LIGHT_TAG;
     lightTemplate.callback = SpriteCallbackDummy;
@@ -220,10 +237,16 @@ static void CB2_AnimateOracleOpening(void)
     u32 frame = ++gMain.state;
     u32 i;
 
-    if (JOY_NEW(A_BUTTON | START_BUTTON | B_BUTTON) || frame == ORACLE_END_FRAME)
+    if (JOY_NEW(A_BUTTON | START_BUTTON | B_BUTTON))
     {
         BeginNormalPaletteFade(PALETTES_ALL, 0, gPaletteFade.y, 16, RGB_BLACK);
         SetMainCallback2(CB2_ShowAnimatedTitle);
+        return;
+    }
+    if (frame == ORACLE_END_FRAME)
+    {
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        SetMainCallback2(CB2_InitOracleBridge);
         return;
     }
     if (frame == 34)
@@ -278,6 +301,85 @@ static void CB2_AnimateOracleOpening(void)
         }
     }
     BuildOamBuffer();
+}
+
+static void CB2_InitOracleBridge(void)
+{
+    static const u16 runners[] = { OBJ_EVENT_GFX_RIVAL_MAY_NORMAL, OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL };
+    struct SpriteTemplate lightTemplate = sTitlePetalTemplate;
+    u32 i;
+
+    if (UpdatePaletteFade())
+        return;
+
+    LoadTitleBackground(sOracleBridgeTiles, sizeof(sOracleBridgeTiles),
+                        sOracleBridgePalette, sizeof(sOracleBridgePalette));
+    SetVBlankCallback(NULL);
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    gReservedSpritePaletteCount = 0;
+    LoadOracleLightSprites();
+
+    lightTemplate.tileTag = ORACLE_LIGHT_TAG;
+    lightTemplate.callback = SpriteCallbackDummy;
+    for (i = 0; i < ORACLE_LIGHT_COUNT; i++)
+    {
+        lightTemplate.paletteTag = TITLE_PETAL_TAG + i;
+        sOracleSpriteIds[i] = CreateSprite(&lightTemplate, -12, 90, 0);
+    }
+    for (i = 0; i < ARRAY_COUNT(runners); i++)
+    {
+        u8 spriteId = CreateObjectGraphicsSprite(runners[i], SpriteCallbackDummy, -16, ORACLE_BRIDGE_DECK_Y - 16, 1);
+        sOracleSpriteIds[ORACLE_LIGHT_COUNT + i] = spriteId;
+        if (spriteId < MAX_SPRITES)
+        {
+            gSprites[spriteId].oam.priority = 0;
+            StartSpriteAnim(&gSprites[spriteId], ANIM_RUN_EAST);
+        }
+    }
+
+    AnimateSprites();
+    BuildOamBuffer();
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+    SetVBlankCallback(VBlankCB_TitleScreen);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_BG0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
+    SetMainCallback2(CB2_AnimateOracleBridge);
+}
+
+static void CB2_AnimateOracleBridge(void)
+{
+    u32 frame = ++gMain.state;
+    u32 i;
+
+    if (JOY_NEW(A_BUTTON | START_BUTTON | B_BUTTON) || frame == ORACLE_BRIDGE_END_FRAME)
+    {
+        BeginNormalPaletteFade(PALETTES_ALL, 0, gPaletteFade.y, 16, RGB_BLACK);
+        SetMainCallback2(CB2_ShowAnimatedTitle);
+        return;
+    }
+
+    if (frame == 28 || frame == 116)
+        PlaySE(SE_M_REFLECT);
+
+    for (i = 0; i < ORACLE_LIGHT_COUNT + 2; i++)
+    {
+        struct Sprite *sprite;
+        s16 x;
+
+        if (sOracleSpriteIds[i] >= MAX_SPRITES)
+            continue;
+        sprite = &gSprites[sOracleSpriteIds[i]];
+        x = (s32)frame * 8 / 5 - 12 - (s16)i * 12;
+        if (i == ORACLE_LIGHT_COUNT + 1)
+            x -= 8;
+        sprite->x = x;
+        sprite->invisible = x < -8 || x >= DISPLAY_WIDTH + 8;
+        if (i < ORACLE_LIGHT_COUNT)
+            sprite->y = ORACLE_BRIDGE_DECK_Y - 24 + Sin((u8)(frame * 4 + i * 43), 10);
+    }
+    AnimateSprites();
+    BuildOamBuffer();
+    UpdatePaletteFade();
 }
 
 void LoadShinyOracleCreditScreen(void)
