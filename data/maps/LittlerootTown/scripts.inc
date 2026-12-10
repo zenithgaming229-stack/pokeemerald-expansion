@@ -908,7 +908,7 @@ LittlerootTown_Text_OurNewHomeLetsGoInside:
 	.string "MOM: {PLAYER}, we're here, honey!\p"
 	.string "It must be tiring riding with our things\n"
 	.string "in the moving truck.\p"
-	.string "Well, this is SAKURA VILLAGE.\p"
+	.string "Well, this is PETALBROOK TOWN.\p"
 	.string "How do you like it?\n"
 	.string "This is our new home!\p"
 	.string "They say strange lights appear here\n"
@@ -991,7 +991,7 @@ LittlerootTown_Text_GoodLuckCatchingPokemon:
 	.string "Good luck!$"
 
 LittlerootTown_Text_TownSign:
-	.string "SAKURA VILLAGE\n"
+	.string "PETALBROOK TOWN\n"
 	.string "“Where the blossoms tell our story.”$"
 
 LittlerootTown_Text_ProfBirchsLab:

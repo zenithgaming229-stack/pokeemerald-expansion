@@ -63,7 +63,7 @@ gPokeNewsTextGameCorner_Ongoing::
 	.string "arrived!\p"
 	.string "Could you be lucky at the SLOTS \n"
 	.string "and ROULETTE?\p"
-	.string "The location is MAUVILLE CITY.\n"
+	.string "The location is VOLTCREST CITY.\n"
 	.string "This is the place!\p"
 	.string "That's the news on POKéMON NEWS.$"
 
@@ -77,7 +77,7 @@ gPokeNewsTextGameCorner_Ending::
 	.string "Could you be lucky at the SLOTS\n"
 	.string "and ROULETTE?\p"
 	.string "Time is limited and has almost run out.\n"
-	.string "The location is MAUVILLE CITY.\p"
+	.string "The location is VOLTCREST CITY.\p"
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextLilycove_Upcoming::
@@ -126,7 +126,7 @@ gPokeNewsTextBlendMaster_Upcoming::
 	.string "appearing in LILYCOVE CITY with just\l"
 	.string "a mere {STR_VAR_1}-day wait to go!\p"
 	.string "The BLEND MASTER is said to be\n"
-	.string "the best in all HOENN when it comes to\l"
+	.string "the best in all HOSHIN when it comes to\l"
 	.string "spinning a BERRY BLENDER.\p"
 	.string "Those people who want to make great\n"
 	.string "{POKEBLOCK}S or see the MASTER in action\l"

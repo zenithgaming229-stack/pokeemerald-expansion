@@ -475,7 +475,7 @@ SlateportCity_Harbor_Text_TeamAquaLeftNeedDive:
 	.string "You would need a POKéMON that knows\n"
 	.string "how to DIVE…\p"
 	.string "Perhaps if you went out to\n"
-	.string "MOSSDEEP CITY…\p"
+	.string "EMBERFALL CITY…\p"
 	.string "A lot of divers live out there, so\n"
 	.string "someone might teach you…$"
 
@@ -485,7 +485,7 @@ SlateportCity_Harbor_Text_NeedDiveToCatchSub:
 	.string "You would need a POKéMON that knows\n"
 	.string "how to DIVE…\p"
 	.string "Perhaps if you went out to\n"
-	.string "MOSSDEEP CITY…\p"
+	.string "EMBERFALL CITY…\p"
 	.string "A lot of divers live out there, so\n"
 	.string "someone might teach you…$"
 

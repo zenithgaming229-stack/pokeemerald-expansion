@@ -344,10 +344,10 @@ Route103_Text_ShouldHaveBroughtPotion:
 
 Route103_Text_ShortcutToOldale:
 	.string "If you cross the sea from here,\n"
-	.string "it'll be a shortcut to KASUMI TOWN.\p"
+	.string "you'll reach MEADOWREST TOWN faster.\p"
 	.string "Fufufu, that's useful, isn't it?$"
 
 Route103_Text_RouteSign:
 	.string "ROUTE 103\n"
-	.string "{DOWN_ARROW} KASUMI TOWN$"
+	.string "{DOWN_ARROW} MEADOWREST TOWN$"
 

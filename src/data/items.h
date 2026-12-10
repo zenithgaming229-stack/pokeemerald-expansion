@@ -14491,8 +14491,8 @@ const struct ItemInfo gItemsInfo[] =
         .price = 0,
         .description = COMPOUND_STRING(
             "The key for New\n"
-            "Mauville beneath\n"
-            "Mauville City."),
+            "Voltcrest beneath\n"
+            "Voltcrest City."),
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_BAG_MENU,

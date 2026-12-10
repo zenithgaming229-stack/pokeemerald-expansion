@@ -68,7 +68,7 @@ SeafloorCavern_Entrance_Text_HearMagmaNearMossdeep:
 	.string "You're a perfect fit for the likes of\n"
 	.string "TEAM MAGMA!\p"
 	.string "Speaking of TEAM MAGMA, I hear they\n"
-	.string "were spotted near MOSSDEEP.\p"
+	.string "were spotted near EMBERFALL.\p"
 	.string "That bunch of goons, they sure don't\n"
 	.string "look good near the sea!$"
 
@@ -80,7 +80,7 @@ SeafloorCavern_Entrance_Text_HearMagmaNearMossdeepShort:
 	.string "You're a perfect fit for the likes of\n"
 	.string "TEAM MAGMA!\p"
 	.string "Speaking of TEAM MAGMA, I hear they\n"
-	.string "were spotted near MOSSDEEP.\p"
+	.string "were spotted near EMBERFALL.\p"
 	.string "That bunch of goons, they sure don't\n"
 	.string "look good near the sea!$"
 

@@ -102,7 +102,7 @@ Route102_Text_CatchWholeBunchOfPokemon:
 
 Route102_Text_RouteSignOldale:
 	.string "ROUTE 102\n"
-	.string "{RIGHT_ARROW} KASUMI TOWN$"
+	.string "{RIGHT_ARROW} MEADOWREST TOWN$"
 
 Route102_Text_RouteSignPetalburg:
 	.string "ROUTE 102\n"

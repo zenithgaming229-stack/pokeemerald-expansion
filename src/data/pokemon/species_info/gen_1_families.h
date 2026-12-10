@@ -3500,7 +3500,7 @@ const struct SpeciesInfo gSpeciesInfoGen1[] =
             "This Pikachu wears its partner's cap, which\n"
             "is proof of the strong bond Pikachu and\n"
             "its partner formed during adventures\n"
-            "across the Hoenn region together."),
+            "across the Hoshin region together."),
         .pokemonScale = 479,
         .pokemonOffset = 19,
         .trainerScale = 256,

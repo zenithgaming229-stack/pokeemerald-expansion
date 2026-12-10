@@ -106,8 +106,8 @@ SootopolisCity_Gym_B1F_Text_ConniePostBattle:
 
 SootopolisCity_Gym_B1F_Text_BridgetIntro:
 	.string "The POKéMON GYM of the highest level\n"
-	.string "in the HOENN region…\p"
-	.string "That's the SOOTOPOLIS GYM.$"
+	.string "in the HOSHIN region…\p"
+	.string "That's the CROWNSPIRE GYM.$"
 
 SootopolisCity_Gym_B1F_Text_BridgetDefeat:
 	.string "What a high level you are!$"
