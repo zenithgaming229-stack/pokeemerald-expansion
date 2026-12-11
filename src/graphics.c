@@ -2116,6 +2116,8 @@ const u32 gTitleScreenEmeraldVersionGfx[]  = INCGFX_U32("graphics/title_screen/e
 const u16 gTitleScreenPressStartPal[]      = INCGFX_U16("graphics/title_screen/press_start.png", ".gbapal");
 const u32 gTitleScreenPressStartGfx[]      = INCGFX_U32("graphics/title_screen/press_start.png", ".4bpp.smol", "-mwidth 4 -mheight 1 -num_tiles 48 -Wnum_tiles");
 const u32 gTitleScreenPokemonLogoTilemap[] = INCGFX_U32("graphics/title_screen/pokemon_logo.bin", ".smolTM");
+const u16 gTitleScreenShinyOraclePal[] = INCGFX_U16("graphics/title_screen/shiny_oracle.png", ".gbapal");
+const u32 gTitleScreenShinyOracleGfx[] = INCGFX_U32("graphics/title_screen/shiny_oracle.png", ".8bpp", "-plain");
 
 const u16 gFrontierPassBg_Pal[][16]                      = INCGFX_U16("graphics/frontier_pass/bg.png", ".gbapal"); // 8 x 16
 const u32 gFrontierPassBg_Gfx[]                          = INCGFX_U32("graphics/frontier_pass/bg.png", ".4bpp.smol");
