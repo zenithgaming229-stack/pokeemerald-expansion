@@ -116,10 +116,7 @@ void FakeRtc_ManuallySetTime(u32 day, u32 hour, u32 minute, u32 second)
 
 u32 FakeRtc_GetSecondsRatio(void)
 {
-    return (OW_ALTERED_TIME_RATIO == GEN_8_PLA)   ? 60 :
-           (OW_ALTERED_TIME_RATIO == GEN_9)       ? 20 :
-           (OW_ALTERED_TIME_RATIO == TIME_DEBUG)  ?  1 :
-                                                     1;
+    return 24; // Hoshin: one game day per hour of active clock ticks.
 }
 
 STATIC_ASSERT((OW_FLAG_PAUSE_TIME == 0 || OW_USE_FAKE_RTC == TRUE), FakeRtcMustBeTrueToPauseTime);
