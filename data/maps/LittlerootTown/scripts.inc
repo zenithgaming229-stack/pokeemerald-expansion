@@ -1014,3 +1014,16 @@ LittlerootTown_Text_BirchSomethingToShowYouAtLab:
 	.string "I have something to show you.\n"
 	.string "Let's go to my LAB.$"
 
+
+LittlerootTown_EventScript_OracleBell::
+	lockall
+	playse SE_M_HEAL_BELL
+	waitse
+	msgbox LittlerootTown_Text_OracleBell, MSGBOX_DEFAULT
+	releaseall
+	end
+
+LittlerootTown_Text_OracleBell:
+	.string "The bell rings once.\n"
+	.string "A second note answers from\l"
+	.string "beneath the bridge...$"
