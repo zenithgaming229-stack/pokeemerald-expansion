@@ -31,13 +31,13 @@ class SpriteSpec:
 
 
 SPECS = [
-    SpriteSpec(f"{gender}/{animation}.png", 16, 9, f"{gender}.pal", True)
-    for gender in ("brendan", "may")
+    SpriteSpec(f"{gender}/{animation}.png", 16, 9, palette, True)
+    for gender, palette in (("brendan", "ren.pal"), ("may", "hikari.pal"))
     for animation in ("walking", "running")
 ]
 SPECS.extend(
     SpriteSpec(f"{gender}/mach_bike.png", 32, 9, f"{gender}.pal", True)
-    for gender in ("brendan", "may")
+    for gender, palette in (("brendan", "ren.pal"), ("may", "hikari.pal"))
 )
 SPECS.extend(
     SpriteSpec(f"{gender}/acro_bike.png", 32, 27, f"{gender}.pal")

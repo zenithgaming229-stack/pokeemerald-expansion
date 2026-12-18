@@ -542,6 +542,24 @@ static const union AnimCmd *const sBackAnims_None[] = {
     sAnim_GeneralFrame0
 };
 
+// Ren's fourth frame is the release pose. Keep it out of the idle animation.
+static const union AnimCmd sAnimCmd_RenThrow[] =
+{
+    ANIMCMD_FRAME(0, 24),
+    ANIMCMD_FRAME(1, 9),
+    ANIMCMD_FRAME(2, 24),
+    ANIMCMD_FRAME(3, 9),
+    ANIMCMD_FRAME(0, 50),
+    ANIMCMD_END,
+};
+
+static const union AnimCmd *const sBackAnims_Ren[] =
+{
+    sAnim_GeneralFrame0,
+    sAnimCmd_RenThrow,
+    sAnimCmd_Point_HGSS,
+};
+
 static const union AnimCmd *const sBackAnims_Hoenn[] =
 {
     sAnim_GeneralFrame3,
@@ -595,7 +613,7 @@ const struct TrainerPicInfo gTrainerPicInfo[TRAINER_PIC_COUNT] =
     [TRAINER_PIC_BRENDAN] =
     {
         .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_Brendan, gTrainerFrontPicPalette_Brendan),
-        .backPic = TRAINER_BACK_PIC(4, gTrainerBackPic_Brendan, gTrainerPalette_Brendan, sBackAnims_Hoenn),
+        .backPic = TRAINER_BACK_PIC(4, gTrainerBackPic_Brendan, gTrainerPalette_Brendan, sBackAnims_Ren),
     },
     [TRAINER_PIC_MAY] =
     {
