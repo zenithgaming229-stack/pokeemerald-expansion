@@ -1492,7 +1492,7 @@ static void Task_NewGameBirchSpeechSub_InitPokeBall(u8 taskId)
     gSprites[mon].y = 84;
     gSprites[mon].data[0] = 0;
     ball = CreatePokeballSpriteToReleaseMon(mon, gSprites[mon].oam.paletteNum,
-        professor->x - 15, professor->y + 1, 0, 0, 32, PALETTES_BG, SPECIES_LOTAD);
+        professor->x - 14, professor->y - 3, 0, 0, 32, PALETTES_BG, SPECIES_LOTAD);
     if (ball == MAX_SPRITES)
     {
         gSprites[mon].invisible = FALSE;
@@ -1516,8 +1516,8 @@ static void Task_NewGameBirchSpeechSub_WaitForLotad(u8 taskId)
         struct Sprite *ball = &gSprites[gTasks[taskId].data[1]];
         if (frame % 6 == 0)
             OracleSetArm(professor, frame / 6);
-        ball->x = professor->x - 15 - (frame * 8 + 9) / 18;
-        ball->y = professor->y + 1 - (frame * 14 + 9) / 18;
+        ball->x = professor->x - 14 - (frame * 9 + 9) / 18;
+        ball->y = professor->y - 3 - (frame * 14 + 9) / 18;
     }
     else if (frame == 46 || frame == 52 || frame == 58)
         OracleSetArm(professor, (58 - frame) / 6);
