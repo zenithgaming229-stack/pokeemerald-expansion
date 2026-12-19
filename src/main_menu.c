@@ -510,14 +510,14 @@ static const struct SpriteTemplate sOraclePlayers[] =
     [FEMALE] = { .tileTag = TAG_NONE, .paletteTag = 0x1008, .oam = &sOracleOam, .anims = sOracleAnims, .images = sHikariFrames },
 };
 
-// The top four tile rows are the unscaled face. Naming resets OBJ memory,
-// so load this slice with its own tag and reuse the selected intro palette.
+#include "data/oracle_naming.h"
+
 void CreateOracleNamingPortrait(bool32 female)
 {
     static const struct OamData oam =
     {
-        .shape = SPRITE_SHAPE(64x32),
-        .size = SPRITE_SIZE(64x32),
+        .shape = SPRITE_SHAPE(32x32),
+        .size = SPRITE_SIZE(32x32),
         .priority = 3,
     };
     static const struct SpriteTemplate portrait =
@@ -530,8 +530,8 @@ void CreateOracleNamingPortrait(bool32 female)
     };
     const struct SpriteSheet sheet =
     {
-        .data = female ? sHikariIntro : sRenIntro,
-        .size = 32 * TILE_SIZE_4BPP,
+        .data = female ? sHikariNamingTiles : sRenNamingTiles,
+        .size = sizeof(sRenNamingTiles),
         .tag = portrait.tileTag,
     };
     u32 id;
