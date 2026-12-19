@@ -476,6 +476,47 @@ static const struct BgTemplate sBirchBgTemplate = {
 
 static const struct ScrollArrowsTemplate sScrollArrowsTemplate_MainMenu = {2, 0x78, 8, 3, 0x78, 0x98, 3, 4, 1, 1, 0};
 
+// Each portrait uses 8 tiles across, 8 rows above and 4 below.
+#define ORACLE_CENTER_Y 49
+static const u32 sRenIntro[] = INCGFX_U32("graphics/oracle_intro/ren.png", ".4bpp");
+static const u32 sHikariIntro[] = INCGFX_U32("graphics/oracle_intro/hikari.png", ".4bpp");
+static const u16 sRenIntroPal[] = INCGFX_U16("graphics/oracle_intro/ren.png", ".gbapal");
+static const u16 sHikariIntroPal[] = INCGFX_U16("graphics/oracle_intro/hikari.png", ".gbapal");
+
+static const struct OamData sOracleOam =
+{
+    .shape = SPRITE_SHAPE(64x64),
+    .size = SPRITE_SIZE(64x64),
+};
+
+static const struct SpriteFrameImage sRenFrames[] = { obj_frame_tiles(sRenIntro) };
+static const struct SpriteFrameImage sHikariFrames[] = { obj_frame_tiles(sHikariIntro) };
+static const union AnimCmd sOracleStill[] =
+{
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 1),
+    ANIMCMD_END
+};
+static const union AnimCmd *const sOracleAnims[] = { sOracleStill };
+static const struct SpriteTemplate sOraclePlayers[] =
+{
+    [MALE] = { .tileTag = TAG_NONE, .paletteTag = 0x1007, .oam = &sOracleOam, .anims = sOracleAnims, .images = sRenFrames },
+    [FEMALE] = { .tileTag = TAG_NONE, .paletteTag = 0x1008, .oam = &sOracleOam, .anims = sOracleAnims, .images = sHikariFrames },
+};
+
+// Both pieces use the same affine matrix. Move their centers closer as they shrink.
+#define ORACLE_FRAME(n) { .subspriteCount = 2, .subsprites = (const struct Subsprite[]) { \
+    { .x = -32, .y = -48 + ((n) + 1) / 3, .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64) }, \
+    { .x = -32, .y = 16 - (n) + ((n) + 1) / 3, .shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .tileOffset = 64 } } }
+static const struct SubspriteTable sOraclePieces[] =
+{
+    ORACLE_FRAME(0), ORACLE_FRAME(1), ORACLE_FRAME(2), ORACLE_FRAME(3),
+    ORACLE_FRAME(4), ORACLE_FRAME(5), ORACLE_FRAME(6), ORACLE_FRAME(7),
+    ORACLE_FRAME(8), ORACLE_FRAME(9), ORACLE_FRAME(10), ORACLE_FRAME(11),
+    ORACLE_FRAME(12), ORACLE_FRAME(13), ORACLE_FRAME(14), ORACLE_FRAME(15),
+    ORACLE_FRAME(16), ORACLE_FRAME(17), ORACLE_FRAME(18),
+};
+#undef ORACLE_FRAME
+
 static const union AffineAnimCmd sSpriteAffineAnim_PlayerShrink[] = {
     AFFINEANIMCMD_FRAME(-2, -2, 0, 0x30),
     AFFINEANIMCMD_END
@@ -1353,7 +1394,7 @@ static void Task_NewGameBirchSpeech_WaitToShowBirch(u8 taskId)
     {
         spriteId = gTasks[taskId].tBirchSpriteId;
         gSprites[spriteId].x = DISPLAY_WIDTH / 2;
-        gSprites[spriteId].y = 60;
+        gSprites[spriteId].y = ORACLE_CENTER_Y;
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
         NewGameBirchSpeech_StartFadeInTarget1OutTarget2(taskId, 10);
@@ -1510,7 +1551,7 @@ static void Task_NewGameBirchSpeech_StartPlayerFadeIn(u8 taskId)
             u8 spriteId = gTasks[taskId].tBrendanSpriteId;
 
             gSprites[spriteId].x = 180;
-            gSprites[spriteId].y = 60;
+            gSprites[spriteId].y = ORACLE_CENTER_Y;
             gSprites[spriteId].invisible = FALSE;
             gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
             gTasks[taskId].tPlayerSpriteId = spriteId;
@@ -1595,7 +1636,7 @@ static void Task_NewGameBirchSpeech_SlideOutOldGenderSprite(u8 taskId)
         else
             spriteId = gTasks[taskId].tBrendanSpriteId;
         gSprites[spriteId].x = DISPLAY_WIDTH;
-        gSprites[spriteId].y = 60;
+        gSprites[spriteId].y = ORACLE_CENTER_Y;
         gSprites[spriteId].invisible = FALSE;
         gTasks[taskId].tPlayerSpriteId = spriteId;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
@@ -1716,7 +1757,7 @@ static void Task_NewGameBirchSpeech_ReshowBirchLotad(u8 taskId)
         gSprites[gTasks[taskId].tMaySpriteId].invisible = TRUE;
         spriteId = gTasks[taskId].tBirchSpriteId;
         gSprites[spriteId].x = 136;
-        gSprites[spriteId].y = 60;
+        gSprites[spriteId].y = ORACLE_CENTER_Y;
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
         spriteId = gTasks[taskId].tLotadSpriteId;
@@ -1769,7 +1810,7 @@ static void Task_NewGameBirchSpeech_AreYouReady(u8 taskId)
         else
             spriteId = gTasks[taskId].tBrendanSpriteId;
         gSprites[spriteId].x = 120;
-        gSprites[spriteId].y = 60;
+        gSprites[spriteId].y = ORACLE_CENTER_Y;
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
         gTasks[taskId].tPlayerSpriteId = spriteId;
@@ -1885,7 +1926,7 @@ static void CB2_NewGameBirchSpeech_ReturnFromNamingScreen(void)
         spriteId = gTasks[taskId].tBrendanSpriteId;
     }
     gSprites[spriteId].x = 180;
-    gSprites[spriteId].y = 60;
+    gSprites[spriteId].y = ORACLE_CENTER_Y;
     gSprites[spriteId].invisible = FALSE;
     gTasks[taskId].tPlayerSpriteId = spriteId;
     SetGpuReg(REG_OFFSET_BG1HOFS, -60);
@@ -1920,6 +1961,10 @@ static void SpriteCB_MovePlayerDownWhileShrinking(struct Sprite *sprite)
     y = (sprite->y << 16) + sprite->data[0] + 0xC000;
     sprite->y = y >> 16;
     sprite->data[0] = y;
+    // The affine sequence removes 2/256 of the original 48px spacing each tick.
+    if (sprite->data[1] < 48)
+        sprite->data[1]++;
+    sprite->subspriteTableNum = (sprite->data[1] * 3 + 4) / 8;
 }
 
 static u8 NewGameBirchSpeech_CreateLotadSprite(u8 x, u8 y)
@@ -1934,7 +1979,8 @@ static void AddBirchSpeechObjects(u8 taskId)
     u8 brendanSpriteId;
     u8 maySpriteId;
 
-    birchSpriteId = AddNewGameBirchObject(0x88, 0x3C, 1);
+    birchSpriteId = AddNewGameBirchObject(136, ORACLE_CENTER_Y, 1);
+    SetSubspriteTables(&gSprites[birchSpriteId], sOraclePieces);
     gSprites[birchSpriteId].callback = SpriteCB_Null;
     gSprites[birchSpriteId].oam.priority = 0;
     gSprites[birchSpriteId].invisible = TRUE;
@@ -1944,12 +1990,16 @@ static void AddBirchSpeechObjects(u8 taskId)
     gSprites[lotadSpriteId].oam.priority = 0;
     gSprites[lotadSpriteId].invisible = TRUE;
     gTasks[taskId].tLotadSpriteId = lotadSpriteId;
-    brendanSpriteId = CreateTrainerSprite(FacilityClassToPicIndex(FACILITY_CLASS_BRENDAN), 120, 60, 0, NULL);
+    LoadSpritePaletteWithTag(sRenIntroPal, sOraclePlayers[MALE].paletteTag);
+    brendanSpriteId = CreateSprite(&sOraclePlayers[MALE], 120, ORACLE_CENTER_Y, 0);
+    SetSubspriteTables(&gSprites[brendanSpriteId], sOraclePieces);
     gSprites[brendanSpriteId].callback = SpriteCB_Null;
     gSprites[brendanSpriteId].invisible = TRUE;
     gSprites[brendanSpriteId].oam.priority = 0;
     gTasks[taskId].tBrendanSpriteId = brendanSpriteId;
-    maySpriteId = CreateTrainerSprite(FacilityClassToPicIndex(FACILITY_CLASS_MAY), 120, 60, 0, NULL);
+    LoadSpritePaletteWithTag(sHikariIntroPal, sOraclePlayers[FEMALE].paletteTag);
+    maySpriteId = CreateSprite(&sOraclePlayers[FEMALE], 120, ORACLE_CENTER_Y, 0);
+    SetSubspriteTables(&gSprites[maySpriteId], sOraclePieces);
     gSprites[maySpriteId].callback = SpriteCB_Null;
     gSprites[maySpriteId].invisible = TRUE;
     gSprites[maySpriteId].oam.priority = 0;
