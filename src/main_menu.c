@@ -544,7 +544,7 @@ void CreateOracleNamingPortrait(bool32 female)
         FreeSpriteTilesByTag(portrait.tileTag);
         return;
     }
-    id = CreateSprite(&portrait, 64, 48, 0);
+    id = CreateSprite(&portrait, female ? 64 : 56, female ? 48 : 44, 0);
     if (id < MAX_SPRITES)
         gSprites[id].invisible = TRUE;
     else

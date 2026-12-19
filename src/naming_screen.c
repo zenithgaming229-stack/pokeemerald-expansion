@@ -1739,8 +1739,8 @@ static void DrawNormalTextEntryBox(void)
 {
     bool32 player = sNamingScreen->templateNum == NAMING_SCREEN_PLAYER;
 
-    // Extend the blank first tile of the title behind the portrait, covering the old oval.
-    if (player)
+    // Ren stands on the original oval. Keep the extended backdrop for Hikari.
+    if (player && (enum Gender)sNamingScreen->monSpecies == FEMALE)
         FillBgTilemapBufferRect(3, sWindowTemplates[WIN_TEXT_ENTRY_BOX].baseBlock, 5, 4, 3, 4, 10);
 
     FillWindowPixelBuffer(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], PIXEL_FILL(1));
