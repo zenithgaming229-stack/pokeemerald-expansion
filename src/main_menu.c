@@ -41,19 +41,25 @@
 #include "window.h"
 #include "mystery_gift_menu.h"
 
+// The 128px portrait leaves 32px for one framed line. Page between lines.
 static const u8 sOracleWelcome[] = _("Welcome to the world of POKéMON!\p"
-    "My name is SAKURA.\n"
+    "My name is SAKURA.\p"
     "I study the POKéMON of HOSHIN.\p");
-static const u8 sOracleMainSpeech[] = _("Our region is home to ancient\n"
+static const u8 sOracleMainSpeech[] = _("Our region is home to ancient\p"
     "shrines and countless POKéMON.\p"
-    "Strange lights have appeared\n"
+    "Strange lights have appeared\p"
     "across HOSHIN recently.\p"
-    "Could the ancient ORACLE\n"
+    "Could the ancient ORACLE\p"
     "be awakening?\p");
 static const u8 sOracleReady[] = _("Your adventure begins today!\p"
-    "Meet new friends, discover POKéMON,\n"
+    "Meet new friends, discover POKéMON,\p"
     "and uncover the secrets of HOSHIN!\p");
-
+static const u8 sOracleGender[] = _("Are you a boy? Or are you a girl?");
+static const u8 sOracleName[] = _("All right. What's your name?");
+static const u8 sOracleConfirmed[] = _("Ah, okay!\p"
+    "You're {PLAYER}{KUN}, moving to my\p"
+    "hometown, PETALBROOK TOWN.\p"
+    "I get it now!\p");
 
 /*
  * Main menu state machine
@@ -410,9 +416,9 @@ static const struct WindowTemplate sNewGameBirchSpeechTextWindows[] =
     {
         .bg = 0,
         .tilemapLeft = 2,
-        .tilemapTop = 15,
+        .tilemapTop = 17,
         .width = 27,
-        .height = 4,
+        .height = 2,
         .paletteNum = 15,
         .baseBlock = 1
     },
@@ -476,8 +482,8 @@ static const struct BgTemplate sBirchBgTemplate = {
 
 static const struct ScrollArrowsTemplate sScrollArrowsTemplate_MainMenu = {2, 0x78, 8, 3, 0x78, 0x98, 3, 4, 1, 1, 0};
 
-// Each portrait uses 8 tiles across, 8 rows above and 4 below.
-#define ORACLE_CENTER_Y 49
+// Trim only transparent side margins. Two 64x64 objects retain all 128 rows.
+#define ORACLE_CENTER_Y 64
 static const u32 sRenIntro[] = INCGFX_U32("graphics/oracle_intro/ren.png", ".4bpp");
 static const u32 sHikariIntro[] = INCGFX_U32("graphics/oracle_intro/hikari.png", ".4bpp");
 static const u16 sRenIntroPal[] = INCGFX_U16("graphics/oracle_intro/ren.png", ".gbapal");
@@ -505,15 +511,17 @@ static const struct SpriteTemplate sOraclePlayers[] =
 
 // Both pieces use the same affine matrix. Move their centers closer as they shrink.
 #define ORACLE_FRAME(n) { .subspriteCount = 2, .subsprites = (const struct Subsprite[]) { \
-    { .x = -32, .y = -48 + ((n) + 1) / 3, .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64) }, \
-    { .x = -32, .y = 16 - (n) + ((n) + 1) / 3, .shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .tileOffset = 64 } } }
+    { .x = -32, .y = -64 + (n) / 2, .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64) }, \
+    { .x = -32, .y = -((n) + 1) / 2, .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64), .tileOffset = 64 } } }
 static const struct SubspriteTable sOraclePieces[] =
 {
     ORACLE_FRAME(0), ORACLE_FRAME(1), ORACLE_FRAME(2), ORACLE_FRAME(3),
     ORACLE_FRAME(4), ORACLE_FRAME(5), ORACLE_FRAME(6), ORACLE_FRAME(7),
     ORACLE_FRAME(8), ORACLE_FRAME(9), ORACLE_FRAME(10), ORACLE_FRAME(11),
     ORACLE_FRAME(12), ORACLE_FRAME(13), ORACLE_FRAME(14), ORACLE_FRAME(15),
-    ORACLE_FRAME(16), ORACLE_FRAME(17), ORACLE_FRAME(18),
+    ORACLE_FRAME(16), ORACLE_FRAME(17), ORACLE_FRAME(18), ORACLE_FRAME(19),
+    ORACLE_FRAME(20), ORACLE_FRAME(21), ORACLE_FRAME(22), ORACLE_FRAME(23),
+    ORACLE_FRAME(24),
 };
 #undef ORACLE_FRAME
 
@@ -1354,6 +1362,7 @@ static void Task_NewGameBirchSpeech_Init(u8 taskId)
     SetGpuReg(REG_OFFSET_DISPCNT, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     InitBgFromTemplate(&sBirchBgTemplate);
+    SetGpuReg(REG_OFFSET_BG1VOFS, -38);
     SetGpuReg(REG_OFFSET_WIN0H, 0);
     SetGpuReg(REG_OFFSET_WIN0V, 0);
     SetGpuReg(REG_OFFSET_WININ, 0);
@@ -1456,8 +1465,8 @@ static void Task_NewGameBirchSpeechSub_InitPokeBall(u8 taskId)
 {
     u8 spriteId = gTasks[sBirchSpeechMainTaskId].tLotadSpriteId;
 
-    gSprites[spriteId].x = 100;
-    gSprites[spriteId].y = 75;
+    gSprites[spriteId].x = 88;
+    gSprites[spriteId].y = 99;
     gSprites[spriteId].invisible = FALSE;
     gSprites[spriteId].data[0] = 0;
 
@@ -1472,7 +1481,7 @@ static void Task_NewGameBirchSpeechSub_WaitForLotad(u8 taskId)
     struct Sprite *sprite = &gSprites[gTasks[sBirchSpeechMainTaskId].tLotadSpriteId];
     struct Sprite *professor = &gSprites[gTasks[sBirchSpeechMainTaskId].tBirchSpriteId];
 
-    if (professor->x < 136)
+    if (professor->x < 148)
         professor->x++;
 
     switch (tState)
@@ -1575,7 +1584,7 @@ static void Task_NewGameBirchSpeech_WaitForPlayerFadeIn(u8 taskId)
 static void Task_NewGameBirchSpeech_BoyOrGirl(u8 taskId)
 {
     NewGameBirchSpeech_ClearWindow(0);
-    StringExpandPlaceholders(gStringVar4, gText_Birch_BoyOrGirl);
+    StringExpandPlaceholders(gStringVar4, sOracleGender);
     AddTextPrinterForMessage(TRUE);
     gTasks[taskId].func = Task_NewGameBirchSpeech_WaitToShowGenderMenu;
 }
@@ -1667,7 +1676,7 @@ static void Task_NewGameBirchSpeech_SlideInNewGenderSprite(u8 taskId)
 static void Task_NewGameBirchSpeech_WhatsYourName(u8 taskId)
 {
     NewGameBirchSpeech_ClearWindow(0);
-    StringExpandPlaceholders(gStringVar4, gText_Birch_WhatsYourName);
+    StringExpandPlaceholders(gStringVar4, sOracleName);
     AddTextPrinterForMessage(TRUE);
     gTasks[taskId].func = Task_NewGameBirchSpeech_WaitForWhatsYourNameToPrint;
 }
@@ -1756,19 +1765,19 @@ static void Task_NewGameBirchSpeech_ReshowBirchLotad(u8 taskId)
         gSprites[gTasks[taskId].tBrendanSpriteId].invisible = TRUE;
         gSprites[gTasks[taskId].tMaySpriteId].invisible = TRUE;
         spriteId = gTasks[taskId].tBirchSpriteId;
-        gSprites[spriteId].x = 136;
+        gSprites[spriteId].x = 148;
         gSprites[spriteId].y = ORACLE_CENTER_Y;
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
         spriteId = gTasks[taskId].tLotadSpriteId;
-        gSprites[spriteId].x = 100;
-        gSprites[spriteId].y = 75;
+        gSprites[spriteId].x = 88;
+        gSprites[spriteId].y = 99;
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
         NewGameBirchSpeech_StartFadeInTarget1OutTarget2(taskId, 2);
         NewGameBirchSpeech_StartFadePlatformOut(taskId, 1);
         NewGameBirchSpeech_ClearWindow(0);
-        StringExpandPlaceholders(gStringVar4, gText_Birch_YourePlayer);
+        StringExpandPlaceholders(gStringVar4, sOracleConfirmed);
         AddTextPrinterForMessage(TRUE);
         gTasks[taskId].func = Task_NewGameBirchSpeech_WaitForSpriteFadeInAndTextPrinter;
     }
@@ -1895,7 +1904,7 @@ static void CB2_NewGameBirchSpeech_ReturnFromNamingScreen(void)
     SetGpuReg(REG_OFFSET_BG2HOFS, 0);
     SetGpuReg(REG_OFFSET_BG2VOFS, 0);
     SetGpuReg(REG_OFFSET_BG1HOFS, 0);
-    SetGpuReg(REG_OFFSET_BG1VOFS, 0);
+    SetGpuReg(REG_OFFSET_BG1VOFS, -38);
     SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG0VOFS, 0);
     DmaFill16(3, 0, VRAM, VRAM_SIZE);
@@ -1958,13 +1967,13 @@ static void SpriteCB_MovePlayerDownWhileShrinking(struct Sprite *sprite)
 {
     u32 y;
 
-    y = (sprite->y << 16) + sprite->data[0] + 0xC000;
+    y = (sprite->y << 16) + sprite->data[0] + 0x8000;
     sprite->y = y >> 16;
     sprite->data[0] = y;
-    // The affine sequence removes 2/256 of the original 48px spacing each tick.
+    // The affine sequence removes 2/256 of the original 64px spacing each tick.
     if (sprite->data[1] < 48)
         sprite->data[1]++;
-    sprite->subspriteTableNum = (sprite->data[1] * 3 + 4) / 8;
+    sprite->subspriteTableNum = (sprite->data[1] + 1) / 2;
 }
 
 static u8 NewGameBirchSpeech_CreateLotadSprite(u8 x, u8 y)
@@ -1985,7 +1994,7 @@ static void AddBirchSpeechObjects(u8 taskId)
     gSprites[birchSpriteId].oam.priority = 0;
     gSprites[birchSpriteId].invisible = TRUE;
     gTasks[taskId].tBirchSpriteId = birchSpriteId;
-    lotadSpriteId = NewGameBirchSpeech_CreateLotadSprite(100, 0x4B);
+    lotadSpriteId = NewGameBirchSpeech_CreateLotadSprite(88, 99);
     gSprites[lotadSpriteId].callback = SpriteCB_Null;
     gSprites[lotadSpriteId].oam.priority = 0;
     gSprites[lotadSpriteId].invisible = TRUE;
