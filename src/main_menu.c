@@ -1449,7 +1449,9 @@ static void Task_NewGameBirchSpeech_ThisIsAPokemon(u8 taskId)
 
 static void Task_NewGameBirchSpeech_MainSpeech(u8 taskId)
 {
-    if (!RunTextPrintersAndIsPrinter0Active())
+    if (!RunTextPrintersAndIsPrinter0Active()
+        && !FuncIsActiveTask(Task_NewGameBirchSpeechSub_InitPokeBall)
+        && !FuncIsActiveTask(Task_NewGameBirchSpeechSub_WaitForLotad))
     {
         StringExpandPlaceholders(gStringVar4, sOracleMainSpeech);
         AddTextPrinterForMessage(TRUE);
@@ -1457,53 +1459,76 @@ static void Task_NewGameBirchSpeech_MainSpeech(u8 taskId)
     }
 }
 
-#define tState data[0]
+#include "data/oracle_arm.h"
+
+// Only update the three tiles across the sleeve in each of four tile rows.
+static void OracleSetArm(struct Sprite *professor, u32 pose)
+{
+    for (u32 row = 0; row < 4; row++)
+    {
+        u32 tile = (4 + row) * 8 + 1;
+        const u8 *src = pose < ARRAY_COUNT(sOracleArm)
+            ? (const u8 *)sOracleArm[pose] + row * 3 * TILE_SIZE_4BPP
+            : (const u8 *)professor->images[0].data + tile * TILE_SIZE_4BPP;
+        u8 *dst = (u8 *)OBJ_VRAM0 + (professor->oam.tileNum + tile) * TILE_SIZE_4BPP;
+        RequestSpriteCopy(src, dst, 3 * TILE_SIZE_4BPP, FALSE, 0);
+    }
+}
 
 static void Task_NewGameBirchSpeechSub_InitPokeBall(u8 taskId)
 {
-    u8 spriteId = gTasks[sBirchSpeechMainTaskId].tLotadSpriteId;
+    struct Sprite *professor = &gSprites[gTasks[sBirchSpeechMainTaskId].tBirchSpriteId];
+    u8 mon = gTasks[sBirchSpeechMainTaskId].tLotadSpriteId;
+    u8 ball;
 
-    gSprites[spriteId].x = 88;
-    gSprites[spriteId].y = 84;
-    gSprites[spriteId].invisible = FALSE;
-    gSprites[spriteId].data[0] = 0;
+    if (professor->x < 148)
+    {
+        professor->x += 2;
+        return;
+    }
 
-    CreatePokeballSpriteToReleaseMon(spriteId, gSprites[spriteId].oam.paletteNum, 112, 58, 0, 0, 32, PALETTES_BG, SPECIES_LOTAD);
+    gSprites[mon].x = 88;
+    gSprites[mon].y = 84;
+    gSprites[mon].data[0] = 0;
+    ball = CreatePokeballSpriteToReleaseMon(mon, gSprites[mon].oam.paletteNum,
+        professor->x - 15, professor->y + 1, 0, 0, 32, PALETTES_BG, SPECIES_LOTAD);
+    if (ball == MAX_SPRITES)
+    {
+        gSprites[mon].invisible = FALSE;
+        DestroyTask(taskId);
+        return;
+    }
+    OracleSetArm(professor, 0);
+    gTasks[taskId].data[1] = ball;
     gTasks[taskId].func = Task_NewGameBirchSpeechSub_WaitForLotad;
-    gTasks[sBirchSpeechMainTaskId].tTimer = 0;
 }
 
 static void Task_NewGameBirchSpeechSub_WaitForLotad(u8 taskId)
 {
-    s16 *data = gTasks[taskId].data;
-    struct Sprite *sprite = &gSprites[gTasks[sBirchSpeechMainTaskId].tLotadSpriteId];
     struct Sprite *professor = &gSprites[gTasks[sBirchSpeechMainTaskId].tBirchSpriteId];
+    struct Sprite *mon = &gSprites[gTasks[sBirchSpeechMainTaskId].tLotadSpriteId];
+    s16 frame = ++gTasks[taskId].data[0];
 
-    if (professor->x < 148)
-        professor->x++;
-
-    switch (tState)
+    // Leave the existing release callback in control once the ball opens.
+    if (frame <= 18)
     {
-    case 0:
-        if (sprite->callback != SpriteCallbackDummy)
-            return;
-        sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
-        break;
-    case 1:
-        if (gTasks[sBirchSpeechMainTaskId].tTimer >= 96)
-        {
-            DestroyTask(taskId);
-            if (gTasks[sBirchSpeechMainTaskId].tTimer < 0x4000)
-                gTasks[sBirchSpeechMainTaskId].tTimer++;
-        }
-        return;
+        struct Sprite *ball = &gSprites[gTasks[taskId].data[1]];
+        if (frame % 6 == 0)
+            OracleSetArm(professor, frame / 6);
+        ball->x = professor->x - 15 - (frame * 8 + 9) / 18;
+        ball->y = professor->y + 1 - (frame * 14 + 9) / 18;
     }
-    tState++;
-    if (gTasks[sBirchSpeechMainTaskId].tTimer < 0x4000)
-        gTasks[sBirchSpeechMainTaskId].tTimer++;
-}
+    else if (frame == 46 || frame == 52 || frame == 58)
+        OracleSetArm(professor, (58 - frame) / 6);
+    else if (frame == 64)
+        OracleSetArm(professor, ARRAY_COUNT(sOracleArm));
 
-#undef tState
+    if (frame >= 65 && (mon->callback == SpriteCallbackDummy || frame >= 240))
+    {
+        mon->oam.affineMode = ST_OAM_AFFINE_OFF;
+        DestroyTask(taskId);
+    }
+}
 
 static void Task_NewGameBirchSpeech_AndYouAre(u8 taskId)
 {
