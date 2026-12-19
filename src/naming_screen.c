@@ -1370,7 +1370,7 @@ static void NamingScreen_NoIcon(void)
 
 static void NamingScreen_CreatePlayerIcon(void)
 {
-    u16 facilityClass = sNamingScreen->monSpecies == FEMALE ? FACILITY_CLASS_MAY : FACILITY_CLASS_BRENDAN;
+    u16 facilityClass = (enum Gender)sNamingScreen->monSpecies == FEMALE ? FACILITY_CLASS_MAY : FACILITY_CLASS_BRENDAN;
     u8 spriteId = CreateTrainerSprite(FacilityClassToPicIndex(facilityClass), 32, 48, 0, NULL);
 
     if (spriteId < MAX_SPRITES)
