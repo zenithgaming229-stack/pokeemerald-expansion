@@ -1022,42 +1022,6 @@ static void UNUSED LoadTrainerGfx_TrainerCard(u8 gender, u16 palOffset, u8 *dest
     LoadPalette(GetTrainerFrontPicPalette(gender), palOffset, PLTT_SIZE_4BPP);
 }
 
-
-// Dedicated intro art keeps the waist-up portraits out of battles and trainer cards.
-static const u32 sRenIntroGfx[] = INCGFX_U32("graphics/oracle_intro/ren.png", ".4bpp");
-static const u32 sHikariIntroGfx[] = INCGFX_U32("graphics/oracle_intro/hikari.png", ".4bpp");
-static const u16 sRenIntroPalette[16] = INCGFX_U16("graphics/oracle_intro/ren.png", ".gbapal");
-static const u16 sHikariIntroPalette[16] = INCGFX_U16("graphics/oracle_intro/hikari.png", ".gbapal");
-static const struct SpriteFrameImage sRenIntroFrames[] = { obj_frame_tiles(sRenIntroGfx) };
-static const struct SpriteFrameImage sHikariIntroFrames[] = { obj_frame_tiles(sHikariIntroGfx) };
-
-u8 AddOraclePlayerPortrait(bool32 hikari)
-{
-    static const struct SpriteTemplate portraits[] =
-    {
-        {
-            .tileTag = TAG_NONE,
-            .paletteTag = 0x1007,
-            .oam = &sOam_64x64,
-            .anims = sAnimTable_NewGameBirch,
-            .images = sRenIntroFrames,
-            .callback = SpriteCallbackDummy,
-        },
-        {
-            .tileTag = TAG_NONE,
-            .paletteTag = 0x1008,
-            .oam = &sOam_64x64,
-            .anims = sAnimTable_NewGameBirch,
-            .images = sHikariIntroFrames,
-            .callback = SpriteCallbackDummy,
-        },
-    };
-    const struct SpriteTemplate *portrait = &portraits[hikari ? 1 : 0];
-
-    LoadSpritePaletteWithTag(hikari ? sHikariIntroPalette : sRenIntroPalette, portrait->paletteTag);
-    return CreateSprite(portrait, 120, 60, 0);
-}
-
 u8 AddNewGameBirchObject(s16 x, s16 y, u8 subpriority)
 {
     LoadSpritePalette(&sSpritePalette_NewGameBirch);
