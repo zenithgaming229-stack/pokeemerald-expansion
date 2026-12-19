@@ -539,12 +539,12 @@ void CreateOracleNamingPortrait(bool32 female)
     LoadSpriteSheet(&sheet);
     if (GetSpriteTileStartByTag(portrait.tileTag) == TAG_NONE)
         return;
-    if (LoadSpritePaletteWithTag(female ? sHikariIntroPal : sRenIntroPal, portrait.paletteTag) == 0xFF)
+    if (LoadSpritePaletteWithTag(female ? sHikariIntroPal : sRenNamingPal, portrait.paletteTag) == 0xFF)
     {
         FreeSpriteTilesByTag(portrait.tileTag);
         return;
     }
-    id = CreateSprite(&portrait, female ? 64 : 56, female ? 48 : 44, 0);
+    id = CreateSprite(&portrait, female ? 64 : 56, female ? 48 : 43, 0);
     if (id < MAX_SPRITES)
         gSprites[id].invisible = TRUE;
     else
