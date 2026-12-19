@@ -510,6 +510,50 @@ static const struct SpriteTemplate sOraclePlayers[] =
     [FEMALE] = { .tileTag = TAG_NONE, .paletteTag = 0x1008, .oam = &sOracleOam, .anims = sOracleAnims, .images = sHikariFrames },
 };
 
+// The top four tile rows are the unscaled face. Naming resets OBJ memory,
+// so load this slice with its own tag and reuse the selected intro palette.
+void CreateOracleNamingPortrait(bool32 female)
+{
+    static const struct OamData oam =
+    {
+        .shape = SPRITE_SHAPE(64x32),
+        .size = SPRITE_SIZE(64x32),
+        .priority = 3,
+    };
+    static const struct SpriteTemplate portrait =
+    {
+        .tileTag = 0x1009,
+        .paletteTag = 0x1009,
+        .oam = &oam,
+        .anims = sOracleAnims,
+        .callback = SpriteCallbackDummy,
+    };
+    const struct SpriteSheet sheet =
+    {
+        .data = female ? sHikariIntro : sRenIntro,
+        .size = 32 * TILE_SIZE_4BPP,
+        .tag = portrait.tileTag,
+    };
+    u32 id;
+
+    LoadSpriteSheet(&sheet);
+    if (GetSpriteTileStartByTag(portrait.tileTag) == TAG_NONE)
+        return;
+    if (LoadSpritePaletteWithTag(female ? sHikariIntroPal : sRenIntroPal, portrait.paletteTag) == 0xFF)
+    {
+        FreeSpriteTilesByTag(portrait.tileTag);
+        return;
+    }
+    id = CreateSprite(&portrait, 64, 48, 0);
+    if (id < MAX_SPRITES)
+        gSprites[id].invisible = TRUE;
+    else
+    {
+        FreeSpriteTilesByTag(portrait.tileTag);
+        FreeSpritePaletteByTag(portrait.paletteTag);
+    }
+}
+
 // Both pieces use the same affine matrix. Move their centers closer as they shrink.
 #define ORACLE_FRAME(n) { .subspriteCount = 2, .subsprites = (const struct Subsprite[]) { \
     { .x = -32, .y = -64 + (n) / 2, .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64) }, \

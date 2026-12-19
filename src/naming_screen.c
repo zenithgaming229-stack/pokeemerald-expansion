@@ -1,5 +1,6 @@
 #include "global.h"
 #include "naming_screen.h"
+#include "main_menu.h"
 #include "malloc.h"
 #include "palette.h"
 #include "task.h"
@@ -479,7 +480,9 @@ static void NamingScreen_Init(void)
     sNamingScreen->template = sNamingScreenTemplates[sNamingScreen->templateNum];
     sNamingScreen->currentPage = sNamingScreen->template->initialPage;
     sNamingScreen->inputCharBaseXPos = (DISPLAY_WIDTH - sNamingScreen->template->maxChars * 8) / 2 + 6;
-    if (sNamingScreen->templateNum == NAMING_SCREEN_WALDA)
+    if (sNamingScreen->templateNum == NAMING_SCREEN_PLAYER)
+        sNamingScreen->inputCharBaseXPos += 8;
+    else if (sNamingScreen->templateNum == NAMING_SCREEN_WALDA)
         sNamingScreen->inputCharBaseXPos += 11;
     sNamingScreen->keyRepeatStartDelayCopy = gKeyRepeatStartDelay;
     memset(sNamingScreen->textBuffer, EOS, sizeof(sNamingScreen->textBuffer));
@@ -1369,16 +1372,9 @@ static void NamingScreen_NoIcon(void)
 
 static void NamingScreen_CreatePlayerIcon(void)
 {
-    u16 rivalGfxId;
-    u8 spriteId;
+    bool32 female = (enum Gender)sNamingScreen->monSpecies == FEMALE;
 
-    rivalGfxId = GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, (enum Gender)sNamingScreen->monSpecies);
-    spriteId = CreateObjectGraphicsSprite(rivalGfxId, SpriteCallbackDummy, 56, 37, 0);
-    if (spriteId < MAX_SPRITES)
-    {
-        gSprites[spriteId].oam.priority = 3;
-        StartSpriteAnim(&gSprites[spriteId], ANIM_STD_FACE_SOUTH);
-    }
+    CreateOracleNamingPortrait(female);
 }
 
 static void NamingScreen_CreatePCIcon(void)
@@ -1741,8 +1737,14 @@ static void HandleDpadMovement(struct Task *task)
 
 static void DrawNormalTextEntryBox(void)
 {
+    bool32 player = sNamingScreen->templateNum == NAMING_SCREEN_PLAYER;
+
+    // Extend the blank first tile of the title behind the portrait, covering the old oval.
+    if (player)
+        FillBgTilemapBufferRect(3, sWindowTemplates[WIN_TEXT_ENTRY_BOX].baseBlock, 5, 4, 3, 4, 10);
+
     FillWindowPixelBuffer(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], PIXEL_FILL(1));
-    AddTextPrinterParameterized(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], FONT_NORMAL, sNamingScreen->template->title, 8, 1, 0, 0);
+    AddTextPrinterParameterized(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], FONT_NORMAL, sNamingScreen->template->title, player ? 32 : 8, 1, 0, 0);
     PutWindowTilemap(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX]);
 }
 
