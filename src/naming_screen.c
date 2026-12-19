@@ -30,7 +30,6 @@
 #include "decompress.h"
 #include "constants/event_objects.h"
 #include "constants/rgb.h"
-#include "constants/trainers.h"
 
 enum {
     INPUT_NONE,
@@ -1370,11 +1369,16 @@ static void NamingScreen_NoIcon(void)
 
 static void NamingScreen_CreatePlayerIcon(void)
 {
-    u16 facilityClass = (enum Gender)sNamingScreen->monSpecies == FEMALE ? FACILITY_CLASS_MAY : FACILITY_CLASS_BRENDAN;
-    u8 spriteId = CreateTrainerSprite(FacilityClassToPicIndex(facilityClass), 32, 48, 0, NULL);
+    u16 rivalGfxId;
+    u8 spriteId;
 
+    rivalGfxId = GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, (enum Gender)sNamingScreen->monSpecies);
+    spriteId = CreateObjectGraphicsSprite(rivalGfxId, SpriteCallbackDummy, 56, 37, 0);
     if (spriteId < MAX_SPRITES)
-        gSprites[spriteId].oam.priority = 2;
+    {
+        gSprites[spriteId].oam.priority = 3;
+        StartSpriteAnim(&gSprites[spriteId], ANIM_STD_FACE_SOUTH);
+    }
 }
 
 static void NamingScreen_CreatePCIcon(void)
