@@ -1117,9 +1117,10 @@ static const struct MenuAction sMultichoiceList_Eggs_Victories_Quit[] = {
 
 static const struct MenuAction sOracleEcho[] =
 {
-    {COMPOUND_STRING("Two, then one")},
-    {COMPOUND_STRING("One, then two")},
-    {COMPOUND_STRING("Listen again")},
+    {COMPOUND_STRING("Left light")},
+    {COMPOUND_STRING("Middle light")},
+    {COMPOUND_STRING("Right light")},
+    {COMPOUND_STRING("Repeat")},
 };
 
 static const struct MenuAction sMultichoiceList_HOF_Eggs_Victories_Quit[] = {

@@ -1,7 +1,3 @@
-PlayersHouse_2F_EventScript_BlockStairsUntilClockIsSet::
-	setvar VAR_LITTLEROOT_INTRO_STATE, 5
-	return
-
 PlayersHouse_1F_EventScript_EnterHouseMovingIn::
 	msgbox PlayersHouse_1F_Text_IsntItNiceInHere, MSGBOX_DEFAULT
 	applymovement VAR_0x8004, Common_Movement_FacePlayer
@@ -81,20 +77,19 @@ PlayersHouse_1F_Movement_PlayerWalkIn:
 PlayersHouse_1F_EventScript_MomGoSeeRoom::
 	goto OraclePhoto_ResumeArrival
 
-LittlerootTown_BrendansHouse_2F_EventScript_WallClock::
+LittlerootTown_BrendansHouse_2F_EventScript_OraclePhoto::
 	lockall
 	setvar VAR_0x8004, MALE
-	goto PlayersHouse_2F_EventScript_WallClock
+	goto PlayersHouse_2F_EventScript_OraclePhoto
 	end
 
-LittlerootTown_MaysHouse_2F_EventScript_WallClock::
+LittlerootTown_MaysHouse_2F_EventScript_OraclePhoto::
 	lockall
 	setvar VAR_0x8004, FEMALE
-	goto PlayersHouse_2F_EventScript_WallClock
+	goto PlayersHouse_2F_EventScript_OraclePhoto
 	end
 
-PlayersHouse_2F_EventScript_WallClock::
-	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 5, OraclePhoto_ResumeArrival
+PlayersHouse_2F_EventScript_OraclePhoto::
 	goto_if_set FLAG_SYS_POKEMON_GET, OraclePhoto_WithPartner
 	msgbox OraclePhoto_Text_North, MSGBOX_DEFAULT
 	releaseall

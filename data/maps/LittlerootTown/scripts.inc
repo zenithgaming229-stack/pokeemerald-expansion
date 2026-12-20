@@ -14,9 +14,9 @@ LittlerootTown_MapScripts::
 	@ 1: Oracle arrival, male
 	@ 2: Oracle arrival, female
 	@ 3: Entered house
-	@ 4: Told to go set clock
-	@ 5: Entered 2F to set clock
-	@ 6: Set clock
+	@ 4: Legacy house arrival state
+	@ 5: Legacy bedroom arrival state
+	@ 6: Legacy completed clock state
 	@ 7: Told to go meet rival
 
 	@ State descriptions for VAR_LITTLEROOT_HOUSES_STATE_MAY
@@ -37,6 +37,8 @@ LittlerootTown_MapScripts::
 LittlerootTown_EventScript_InitOracleArrival::
 	setflag FLAG_HIDE_MAP_NAME_POPUP
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	checkplayergender

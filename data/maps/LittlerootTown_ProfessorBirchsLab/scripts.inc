@@ -105,49 +105,112 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 OracleLab_Select:
 	msgbox OracleLab_Text_Missing, MSGBOX_DEFAULT
 	closemessage
+
 OracleEcho_Play:
-	delay 18
-	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Wave
-	call OracleEcho_First
-	delay 46
-	call OracleEcho_Second
-	delay 16
-	call OracleEcho_Third
-	message OracleEcho_Text_OneTwo
-	goto OracleEcho_Answer
-OracleEcho_Wave:
-	call OracleEcho_First
-	delay 16
-	call OracleEcho_Second
-	delay 46
-	call OracleEcho_Third
-	message OracleEcho_Text_TwoOne
-OracleEcho_Answer:
-	waitmessage
-	multichoice 15, 2, MULTI_ORACLE_ECHO, TRUE
+	msgbox OracleEcho_Text_Observe, MSGBOX_DEFAULT
 	closemessage
-	goto_if_eq VAR_RESULT, 2, OracleEcho_Play
-	goto_if_eq VAR_RESULT, 0, OracleEcho_CheckWave
-	goto_if_ne VAR_ROUTE101_STATE, 4, OracleEcho_Found
-	goto OracleEcho_Retry
-OracleEcho_CheckWave:
-	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Found
+	delay 15
+	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Wave
+	call OracleEcho_Right
+	call OracleEcho_Middle
+	call OracleEcho_Left
+	goto OracleEcho_ArrowFirst
+
+OracleEcho_Wave:
+	call OracleEcho_Middle
+	call OracleEcho_Left
+	call OracleEcho_Right
+	goto OracleEcho_WaveFirst
+
+OracleEcho_ArrowFirst:
+	call OracleEcho_AskFirst
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 2, OracleEcho_Retry
+	call OracleEcho_Right
+	goto OracleEcho_ArrowSecond
+
+OracleEcho_ArrowSecond:
+	call OracleEcho_AskSecond
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 1, OracleEcho_Retry
+	call OracleEcho_Middle
+	goto OracleEcho_ArrowThird
+
+OracleEcho_ArrowThird:
+	call OracleEcho_AskThird
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 0, OracleEcho_Retry
+	call OracleEcho_Left
+	goto OracleEcho_Found
+
+OracleEcho_WaveFirst:
+	call OracleEcho_AskFirst
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 1, OracleEcho_Retry
+	call OracleEcho_Middle
+	goto OracleEcho_WaveSecond
+
+OracleEcho_WaveSecond:
+	call OracleEcho_AskSecond
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 0, OracleEcho_Retry
+	call OracleEcho_Left
+	goto OracleEcho_WaveThird
+
+OracleEcho_WaveThird:
+	call OracleEcho_AskThird
+	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
+	goto_if_ne VAR_RESULT, 2, OracleEcho_Retry
+	call OracleEcho_Right
+	goto OracleEcho_Found
+
+OracleEcho_AskFirst:
+	message OracleEcho_Text_First
+	waitmessage
+	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
+	closemessage
+	return
+
+OracleEcho_AskSecond:
+	message OracleEcho_Text_Second
+	waitmessage
+	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
+	closemessage
+	return
+
+OracleEcho_AskThird:
+	message OracleEcho_Text_Third
+	waitmessage
+	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
+	closemessage
+	return
+
 OracleEcho_Retry:
 	msgbox OracleEcho_Text_Hint, MSGBOX_DEFAULT
 	closemessage
 	goto OracleEcho_Play
-OracleEcho_First:
-	playse SE_BALL_BOUNCE_1
+
+OracleEcho_Left:
+	playse SE_M_HEAL_BELL
 	dofieldeffectsparkle 5, 4, 0
+	waitfieldeffect FLDEFF_SPARKLE
+	delay 10
 	return
-OracleEcho_Second:
-	playse SE_BALL_BOUNCE_1
+
+OracleEcho_Middle:
+	playse SE_M_HEAL_BELL
 	dofieldeffectsparkle 6, 4, 0
+	waitfieldeffect FLDEFF_SPARKLE
+	delay 10
 	return
-OracleEcho_Third:
-	playse SE_BALL_BOUNCE_1
+
+OracleEcho_Right:
+	playse SE_M_HEAL_BELL
 	dofieldeffectsparkle 7, 4, 0
+	waitfieldeffect FLDEFF_SPARKLE
+	delay 10
 	return
+
 OracleEcho_Found:
 	playse SE_SHINY
 	fadescreen FADE_TO_WHITE
@@ -168,26 +231,28 @@ OracleEcho_Found:
 	return
 
 OracleLab_Text_Missing:
-	.string "SAKURA: When I took that photo,\n"
-	.string "a tiny POKéMON sat on the sill.\p"
-	.string "The instant the camera clicked,\n"
-	.string "it vanished. Only its shadow stayed.\p"
-	.string "Every night since then, I hear\n"
-	.string "tapping inside the picture.\p"
-	.string "There it is! Try tapping back\n"
-	.string "in the same rhythm.$"
+	.string "SAKURA: A tiny creature vanished\n"
+	.string "the moment I took that photo.\p"
+	.string "Its shadow has been trapped in\n"
+	.string "the paper all these years.\p"
+	.string "Now three echoes have appeared!\n"
+	.string "They are trying to find a way out.$"
 
-OracleEcho_Text_OneTwo:
-	.string "Tap…       Tap, tap!\n"
-	.string "How will you answer?$"
+OracleEcho_Text_Observe:
+	.string "THE THREE ECHOES\p"
+	.string "Watch the lights above the desk.\n"
+	.string "Touch them in the same order.$"
 
-OracleEcho_Text_TwoOne:
-	.string "Tap, tap…       Tap!\n"
-	.string "How will you answer?$"
+OracleEcho_Text_First:
+	.string "Which light flashed FIRST?$"
+OracleEcho_Text_Second:
+	.string "Which light flashed NEXT?$"
+OracleEcho_Text_Third:
+	.string "Which light flashed LAST?$"
 
 OracleEcho_Text_Hint:
-	.string "SAKURA: Count the flashes before\n"
-	.string "the long pause. Then count again.$"
+	.string "SAKURA: They're still here.\n"
+	.string "Watch the order once more.$"
 
 OracleLab_Text_Choose:
 	.string "A tiny shape slips out of the\n"

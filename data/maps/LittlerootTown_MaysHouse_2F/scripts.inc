@@ -1,12 +1,18 @@
 LittlerootTown_MaysHouse_2F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, LittlerootTown_MaysHouse_2F_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, LittlerootTown_MaysHouse_2F_OraclePhotoOnFrame
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, LittlerootTown_MaysHouse_2F_OnWarp
 	.byte 0
+
+LittlerootTown_MaysHouse_2F_OraclePhotoOnFrame:
+	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 4, OraclePhoto_ResumeArrival
+	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 5, OraclePhoto_ResumeArrival
+	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 6, OraclePhoto_ResumeArrival
+	.2byte 0
 
 LittlerootTown_MaysHouse_2F_OnTransition:
 	call_if_lt VAR_LITTLEROOT_RIVAL_STATE, 2, LittlerootTown_MaysHouse_2F_EventScript_CheckSetReadyToMeetMay
 	call_if_ge VAR_LITTLEROOT_RIVAL_STATE, 3, LittlerootTown_MaysHouse_2F_EventScript_CheckShouldUpdateMayPos
-	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 4, PlayersHouse_2F_EventScript_BlockStairsUntilClockIsSet
 	call SecretBase_EventScript_SetDecorationFlags
 	setvar VAR_SECRET_BASE_INITIALIZED, 0
 	end
