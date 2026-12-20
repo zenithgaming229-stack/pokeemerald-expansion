@@ -1737,14 +1737,8 @@ static void HandleDpadMovement(struct Task *task)
 
 static void DrawNormalTextEntryBox(void)
 {
-    bool32 player = sNamingScreen->templateNum == NAMING_SCREEN_PLAYER;
-
-    // Ren stands on the original oval. Keep the extended backdrop for Hikari.
-    if (player && (enum Gender)sNamingScreen->monSpecies == FEMALE)
-        FillBgTilemapBufferRect(3, sWindowTemplates[WIN_TEXT_ENTRY_BOX].baseBlock, 5, 4, 3, 4, 10);
-
     FillWindowPixelBuffer(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], PIXEL_FILL(1));
-    AddTextPrinterParameterized(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], FONT_NORMAL, sNamingScreen->template->title, (player && (enum Gender)sNamingScreen->monSpecies == FEMALE) ? 32 : 8, 1, 0, 0);
+    AddTextPrinterParameterized(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], FONT_NORMAL, sNamingScreen->template->title, 8, 1, 0, 0);
     PutWindowTilemap(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX]);
 }
 
