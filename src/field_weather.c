@@ -20,6 +20,8 @@
 #include "gpu_regs.h"
 #include "field_camera.h"
 #include "overworld.h"
+#include "constants/event_objects.h"
+#include "constants/rtc.h"
 
 #define DROUGHT_COLOR_INDEX(color) ((((color) >> 1) & 0xF) | (((color) >> 2) & 0xF0) | (((color) >> 3) & 0xF00))
 
@@ -50,6 +52,7 @@ static bool8 FadeInScreen_Drought(void);
 static bool8 FadeInScreen_FogHorizontal(void);
 static void FadeInScreenWithWeather(void);
 static void DoNothing(void);
+static void RefreshMomNightPalette(void);
 static void Task_WeatherInit(u8 taskId);
 static void Task_WeatherMain(u8 taskId);
 static void None_Init(void);
@@ -149,7 +152,7 @@ void (*const gWeatherPalStateFuncs[])(void) =
     [WEATHER_PAL_STATE_CHANGING_WEATHER]  = UpdateWeatherColorMap,
     [WEATHER_PAL_STATE_SCREEN_FADING_IN]  = FadeInScreenWithWeather,
     [WEATHER_PAL_STATE_SCREEN_FADING_OUT] = DoNothing,
-    [WEATHER_PAL_STATE_IDLE]              = DoNothing,
+    [WEATHER_PAL_STATE_IDLE]              = RefreshMomNightPalette,
 };
 
 // This table specifies which of the color maps should be
@@ -445,6 +448,29 @@ static bool8 FadeInScreen_FogHorizontal(void)
 
 static void DoNothing(void)
 { }
+// A late spawn can install an unfaded NPC palette after the map fade.
+// Repair only Mom's live slot, without touching the player or UI palettes.
+static void RefreshMomNightPalette(void)
+{
+    if (gTimeOfDay != TIME_NIGHT || gPaletteFade.active || gWeatherPtr->colorMapIndex != 0
+        || gWeatherPtr->currWeather == WEATHER_FOG_HORIZONTAL || !MapHasNaturalLight(gMapHeader.mapType))
+        return;
+    for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        const struct ObjectEvent *obj = &gObjectEvents[i];
+        if (!obj->active || obj->graphicsId != OBJ_EVENT_GFX_MOM || obj->spriteId >= MAX_SPRITES)
+            continue;
+        const struct Sprite *sprite = &gSprites[obj->spriteId];
+        if (!sprite->inUse || gPlayerAvatar.spriteId >= MAX_SPRITES || sprite->oam.paletteNum == gSprites[gPlayerAvatar.spriteId].oam.paletteNum)
+            continue;
+        u32 offset = OBJ_PLTT_ID(sprite->oam.paletteNum);
+        u16 *base = &gPlttBufferUnfaded[offset];
+        u16 *shown = &gPlttBufferFaded[offset];
+        if (memcmp(base + 1, shown + 1, 15 * sizeof(u16)) == 0)
+            TimeMixPalettes(1, base, shown, &gTimeBlend.startBlend, &gTimeBlend.endBlend, gTimeBlend.weight);
+        return;
+    }
+}
 
 static bool32 IsSpritePalTagBlendImmune(u32 palIndex)
 {

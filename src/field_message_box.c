@@ -8,6 +8,7 @@
 #include "text_window.h"
 #include "script.h"
 #include "field_name_box.h"
+#include "oracle_speaker.h"
 
 static EWRAM_DATA u8 sFieldMessageBoxMode = 0;
 EWRAM_DATA u8 gWalkAwayFromSignpostTimer = 0;
@@ -17,6 +18,7 @@ static void StartDrawFieldMessage(void);
 
 void InitFieldMessageBox(void)
 {
+    ClearSpeakerPortrait();
     sFieldMessageBoxMode = FIELD_MESSAGE_BOX_HIDDEN;
     gTextFlags.canABSpeedUpPrint = FALSE;
     gTextFlags.useAlternateDownArrow = FALSE;
@@ -43,6 +45,7 @@ static void Task_DrawFieldMessage(u8 taskId)
     {
         u32 nameboxWinId = GetNameboxWindowId();
         DrawDialogueFrame(0, TRUE);
+        ShowSpeakerPortrait();
         if (nameboxWinId != WINDOW_NONE)
             DrawNamebox(nameboxWinId, NAME_BOX_BASE_TILE_NUM - NAME_BOX_BASE_TILES_TOTAL, TRUE);
         task->tState++;
@@ -143,6 +146,7 @@ static void StartDrawFieldMessage(void)
 
 void HideFieldMessageBox(void)
 {
+    ClearSpeakerPortrait();
     DestroyTask_DrawFieldMessage();
     ClearDialogWindowAndFrame(0, TRUE);
     DestroyNamebox();
@@ -170,6 +174,7 @@ static void UNUSED ReplaceFieldMessageWithFrame(void)
 
 void StopFieldMessage(void)
 {
+    ClearSpeakerPortrait();
     DestroyTask_DrawFieldMessage();
     sFieldMessageBoxMode = FIELD_MESSAGE_BOX_HIDDEN;
 }
