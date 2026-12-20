@@ -48,9 +48,21 @@ Route101_ShowBag:
 	playse SE_SHINY
 	dofieldeffectsparkle 7, 14, 0
 	delay 18
-	msgbox Route101_Text_FieldTrial, MSGBOX_DEFAULT
-	closemessage
 	setvar VAR_ROUTE101_STATE, 2
+	msgbox Route101_Text_FieldTrial, MSGBOX_DEFAULT
+	goto Route101_AskPartner
+
+Route101_EventScript_Sakura::
+	lockall
+	applymovement LOCALID_ROUTE101_BIRCH, Common_Movement_FacePlayer
+	waitmovement 0
+Route101_AskPartner:
+	goto_if_set FLAG_SYS_POKEMON_GET, Route101_EndOffer
+	msgbox Route101_Text_Ready, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Route101_ChoosePartner
+	msgbox Route101_Text_Wait, MSGBOX_DEFAULT
+Route101_EndOffer:
+	closemessage
 	releaseall
 	end
 
@@ -114,8 +126,10 @@ Route101_EventScript_RouteSign::
 	end
 
 Route101_EventScript_BirchsBag::
-	lock
-	faceplayer
+	lockall
+	goto_if_set FLAG_SYS_POKEMON_GET, Route101_EndOffer
+Route101_ChoosePartner:
+	closemessage
 	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_RESCUED_BIRCH
 	fadescreen FADE_TO_BLACK
@@ -134,7 +148,7 @@ Route101_EventScript_BirchsBag::
 	call_if_eq VAR_RESULT, FEMALE, Route101_EventScript_HideBrendanInBedroom
 	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 5
 	waitstate
-	release
+	releaseall
 	end
 
 Route101_EventScript_HideMayInBedroom::
@@ -170,8 +184,16 @@ Route101_Text_FieldTrial:
 	.string "Let's try a practice battle\l"
 	.string "with a wild ZIGZAGOON.$"
 
+Route101_Text_Ready:
+	.string "PROF. SAKURA: Ready to choose\n"
+	.string "your first partner?$"
+
+Route101_Text_Wait:
+	.string "Take your time. Talk to me or\n"
+	.string "open my bag when you're ready.$"
+
 Route101_Text_DontLeaveMe:
-	.string "PROF. SAKURA: My bag is here!\n"
+	.string "PROF. SAKURA: Over here!\n"
 	.string "Choose a partner first.$"
 
 Route101_Text_AfterTrial:
