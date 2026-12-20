@@ -11,8 +11,8 @@ LittlerootTown_MapScripts::
 	@ 4: Received Running Shoes
 
 	@ State descriptions for VAR_LITTLEROOT_INTRO_STATE
-	@ 1: In truck male
-	@ 2: In truck female
+	@ 1: Oracle arrival, male
+	@ 2: Oracle arrival, female
 	@ 3: Entered house
 	@ 4: Told to go set clock
 	@ 5: Entered 2F to set clock
@@ -21,7 +21,7 @@ LittlerootTown_MapScripts::
 
 	@ State descriptions for VAR_LITTLEROOT_HOUSES_STATE_MAY
 	@                    and VAR_LITTLEROOT_HOUSES_STATE_BRENDAN
-	@ 1: On Truck (and is corresponding gender)
+	@ 1: Arrived (and is corresponding gender)
 	@ 2: Met Rival's Mom (and is corresponding gender)
 	@ 3: Entered Hall of Fame
 	@ 4: Completed Lati TV / SS Ticket event
@@ -33,6 +33,32 @@ LittlerootTown_MapScripts::
 	@ 3: Met Rival
 	@ 4: Received Pokedex
 
+
+LittlerootTown_EventScript_InitOracleArrival::
+	setflag FLAG_HIDE_MAP_NAME_POPUP
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, OracleArrival_InitFemale
+OracleArrival_InitMale:
+	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F
+	setvar VAR_LITTLEROOT_INTRO_STATE, 1
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_POKE_BALL
+	setvar VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 1
+	end
+
+OracleArrival_InitFemale:
+	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F
+	setvar VAR_LITTLEROOT_INTRO_STATE, 2
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_SIBLING
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_POKE_BALL
+	setvar VAR_LITTLEROOT_HOUSES_STATE_MAY, 1
+	end
 
 LittlerootTown_OnTransition:
 	setflag FLAG_VISITED_LITTLEROOT_TOWN
@@ -102,38 +128,33 @@ LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
 	return
 
 LittlerootTown_OnFrame:
-	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 1, LittlerootTown_EventScript_StepOffTruckMale
-	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_StepOffTruckFemale
+	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 1, LittlerootTown_EventScript_ArrivalMale
+	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_ArrivalFemale
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_EventScript_BeginDexUpgradeScene
 	.2byte 0
 
-LittlerootTown_EventScript_StepOffTruckMale::
+LittlerootTown_EventScript_ArrivalMale::
 	lockall
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 8, 8
 	waitstate
 	releaseall
 	end
 
-LittlerootTown_EventScript_StepOffTruckFemale::
+LittlerootTown_EventScript_ArrivalFemale::
 	lockall
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
 	waitstate
 	releaseall
 	end
 
 LittlerootTown_EventScript_GoInsideWithMom::
-	delay 15
-	playse SE_LEDGE
-	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerStepOffTruck
-	waitmovement 0
+	call OracleArrival_ThreeLights
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
 	addobject LOCALID_LITTLEROOT_MOM
@@ -142,7 +163,7 @@ LittlerootTown_EventScript_GoInsideWithMom::
 	closedoor VAR_0x8004, VAR_0x8005
 	waitdooranim
 	delay 10
-	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachPlayerAtTruck
+	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachPlayer
 	waitmovement 0
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
@@ -167,7 +188,7 @@ LittlerootTown_Movement_MomExitHouse:
 	walk_down
 	step_end
 
-LittlerootTown_Movement_MomApproachPlayerAtTruck:
+LittlerootTown_Movement_MomApproachPlayer:
 	walk_down
 	walk_in_place_faster_left
 	step_end
@@ -195,12 +216,67 @@ LittlerootTown_Movement_PlayerEnterHouse:
 	walk_up
 	step_end
 
-LittlerootTown_Movement_PlayerStepOffTruck:
-	jump_right
-	delay_16
-	delay_16
-	delay_16
-	step_end
+OracleArrival_ThreeLights:
+	delay 18
+	applymovement LOCALID_PLAYER, Common_Movement_FaceUp
+	waitmovement 0
+	playse SE_M_HEAL_BELL
+	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 2, OracleArrival_East
+	dofieldeffectsparkle 2, 8, 0
+	delay 14
+	dofieldeffectsparkle 6, 8, 0
+	delay 14
+	dofieldeffectsparkle 4, 9, 0
+	goto OracleArrival_Listen
+
+OracleArrival_East:
+	dofieldeffectsparkle 11, 8, 0
+	delay 14
+	dofieldeffectsparkle 15, 8, 0
+	delay 14
+	dofieldeffectsparkle 13, 9, 0
+
+OracleArrival_Listen:
+	delay 14
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
+	waitmovement 0
+	msgbox OracleArrival_Text_Reach, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, OracleArrival_Touch
+	msgbox OracleArrival_Text_Watch, MSGBOX_DEFAULT
+	goto OracleArrival_Chime
+
+OracleArrival_Touch:
+	closemessage
+	playse SE_SHINY
+	fadescreen FADE_TO_WHITE
+	delay 8
+	fadescreen FADE_FROM_WHITE
+	msgbox OracleArrival_Text_Touch, MSGBOX_DEFAULT
+
+OracleArrival_Chime:
+	closemessage
+	playse SE_M_HEAL_BELL
+	delay 24
+	applymovement LOCALID_PLAYER, Common_Movement_FaceRight
+	waitmovement 0
+	return
+
+OracleArrival_Text_Reach:
+	.string "Three lights fall like petals.\p"
+	.string "One stops in front of you.\n"
+	.string "Reach out?$"
+
+OracleArrival_Text_Touch:
+	.string "It lands on your palm.\n"
+	.string "You feel a tiny ticking.\p"
+	.string "A voice whispers your name.\n"
+	.string "“{PLAYER}… Wake the clock.”$"
+
+OracleArrival_Text_Watch:
+	.string "The lights slip through the glass\n"
+	.string "of an upstairs window.\p"
+	.string "For a second, you see yourself\n"
+	.string "looking back down at you.$"
 
 LittlerootTown_EventScript_BeginDexUpgradeScene::
 	lockall
@@ -905,16 +981,11 @@ LittlerootTown_EventScript_GiveRunningShoes::
 	return
 
 LittlerootTown_Text_OurNewHomeLetsGoInside:
-	.string "MOM: {PLAYER}, we're here, honey!\p"
-	.string "It must be tiring riding with our things\n"
-	.string "in the moving truck.\p"
-	.string "Well, this is PETALBROOK TOWN.\p"
-	.string "How do you like it?\n"
-	.string "This is our new home!\p"
-	.string "They say strange lights appear here\n"
-	.string "when the cherry trees bloom.\p"
-	.string "And, you get your own room, {PLAYER}!\n"
-	.string "Let's go inside.$"
+	.string "MOM: {PLAYER}! Did you hear that?\p"
+	.string "That was the clock in your room.\n"
+	.string "But I haven't put the batteries in!\p"
+	.string "What a welcome to PETALBROOK…\n"
+	.string "Come on, let's check upstairs.$"
 
 LittlerootTown_Text_WaitPlayer:
 	.string "MOM: Wait, {PLAYER}!$"
