@@ -13,8 +13,8 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 	@ 6: Chose Johto starter
 
 	@ State descriptions for VAR_BIRCH_LAB_STATE
-	@ 1: Never occurs
-	@ 2: Chose starter
+	@ 1: Selecting a partner
+	@ 2: Arrived for starter ceremony
 	@ 3: Received starter in lab
 	@ 4: Defeated rival on Route 103
 	@ 5: Received pokedex
@@ -102,10 +102,49 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_ChooseJohtoStarter
 	.2byte 0
 
-@ The starter is technically given prior to this on Route 101 by special ChooseStarter
+OracleLab_Select:
+	goto_if_eq VAR_ROUTE101_STATE, 4, OracleLab_Wave
+	msgbox OracleLab_Text_Arrow, MSGBOX_DEFAULT
+	goto OracleLab_Lights
+OracleLab_Wave:
+	msgbox OracleLab_Text_Wave, MSGBOX_DEFAULT
+OracleLab_Lights:
+	closemessage
+	playse SE_SHINY
+	dofieldeffectsparkle 5, 4, 0
+	delay 12
+	dofieldeffectsparkle 6, 4, 0
+	delay 12
+	dofieldeffectsparkle 7, 4, 0
+	delay 22
+	msgbox OracleLab_Text_Choose, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_BIRCH_LAB_STATE, 1
+	fadescreen FADE_TO_BLACK
+	special ChooseStarter
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_RESCUED_BIRCH
+	setvar VAR_ROUTE101_STATE, 3
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
+	return
+
+OracleLab_Text_Wave:
+	.string "PROF. SAKURA: You waved back!\p"
+	.string "I saw you through my lens when\n"
+	.string "I took that picture years ago.$"
+OracleLab_Text_Arrow:
+	.string "PROF. SAKURA: See that arrow?\p"
+	.string "It points to an empty spot in\n"
+	.string "the photo, right beside you.$"
+OracleLab_Text_Choose:
+	.string "Each light has settled on a\n"
+	.string "different POKé BALL.\p"
+	.string "Which one feels familiar?$"
 @ This is just where the game tells you its yours and lets you nickname it
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
 	lockall
+	call_if_unset FLAG_SYS_POKEMON_GET, OracleLab_Select
 	bufferleadmonspeciesname STR_VAR_1
 	message LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
 	waitmessage

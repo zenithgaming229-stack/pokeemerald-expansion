@@ -62,6 +62,7 @@ OracleArrival_InitFemale:
 	end
 
 LittlerootTown_OnTransition:
+	call_if_unset FLAG_SYS_POKEMON_GET, OracleLab_CheckInvitation
 	setflag FLAG_VISITED_LITTLEROOT_TOWN
 	call Common_EventScript_SetupRivalGfxId
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_MoveMomToMaysDoor
@@ -128,7 +129,35 @@ LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
 	setobjectxyperm LOCALID_LITTLEROOT_MOM, 14, 9
 	return
 
+OracleLab_CheckInvitation:
+	goto_if_eq VAR_LITTLEROOT_TOWN_STATE, 0, OracleLab_NotYet
+	goto_if_ge VAR_LITTLEROOT_TOWN_STATE, 3, OracleLab_NotYet
+	setvar VAR_TEMP_F, 1
+OracleLab_NotYet:
+	return
+
+OracleLab_Invite::
+	lockall
+	setvar VAR_TEMP_F, 0
+	playse SE_M_HEAL_BELL
+	msgbox OracleLab_Text_Invite, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_LITTLEROOT_TOWN_STATE, 2
+	setvar VAR_BIRCH_LAB_STATE, 2
+	clearflag FLAG_HIDE_MAP_NAME_POPUP
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH
+	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 5
+	waitstate
+	releaseall
+	end
+
+OracleLab_Text_Invite:
+	.string "The photograph warms in your hand.\p"
+	.string "Three lights drift from the paper\n"
+	.string "and slip into SAKURA's lab.$"
+
 LittlerootTown_OnFrame:
+	map_script_2 VAR_TEMP_F, 1, OracleLab_Invite
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 1, LittlerootTown_EventScript_ArrivalMale
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_ArrivalFemale
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_EventScript_BeginDexUpgradeScene
@@ -1046,11 +1075,8 @@ LittlerootTown_Text_DangerousIfYouDontHavePokemon:
 	.string "your own POKéMON.$"
 
 LittlerootTown_Text_CanYouGoSeeWhatsHappening:
-	.string "Did you see those lights?\p"
-	.string "They flew right into the bag\n"
-	.string "beside PROF. SAKURA!\p"
-	.string "She's just up the path.\n"
-	.string "Go see for yourself!$"
+	.string "PROF. SAKURA is in her lab!\n"
+	.string "She wants to see your photo.$"
 
 LittlerootTown_Text_YouSavedBirch:
 	.string "Oh! One of the lights is\n"
