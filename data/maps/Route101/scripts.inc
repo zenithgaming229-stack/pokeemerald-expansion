@@ -17,7 +17,8 @@ Route101_EventScript_HideMapNamePopup::
 	setvar VAR_ROUTE101_STATE, 1
 	end
 
-Route101_EventScript_StartBirchRescue::
+Route101_EventScript_FieldTrial::
+	setflag FLAG_HIDE_MAP_NAME_POPUP
 	lockall
 	applymovement LOCALID_PLAYER, Route101_Movement_EnterScene
 	waitmovement 0
@@ -30,7 +31,19 @@ Route101_EventScript_StartBirchRescue::
 	delay 16
 	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
 	waitmovement 0
+	goto_if_eq VAR_ROUTE101_STATE, 4, Route101_SakuraWave
+	goto_if_eq VAR_ROUTE101_STATE, 5, Route101_SakuraArrow
 	msgbox Route101_Text_ThreeLights, MSGBOX_DEFAULT
+	goto Route101_ShowBag
+
+Route101_SakuraWave:
+	msgbox Route101_Text_Wave, MSGBOX_DEFAULT
+	goto Route101_ShowBag
+
+Route101_SakuraArrow:
+	msgbox Route101_Text_Arrow, MSGBOX_DEFAULT
+
+Route101_ShowBag:
 	closemessage
 	playse SE_SHINY
 	dofieldeffectsparkle 7, 14, 0
@@ -131,6 +144,18 @@ Route101_EventScript_HideMayInBedroom::
 Route101_EventScript_HideBrendanInBedroom::
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
 	return
+
+Route101_Text_Wave:
+	.string "PROF. SAKURA: You waved back!\p"
+	.string "I saw you in my camera lens.\n"
+	.string "I took that photo years ago.\p"
+	.string "Look! The lights followed you!$"
+
+Route101_Text_Arrow:
+	.string "PROF. SAKURA: You saw the arrow?\p"
+	.string "I drew it on my camera lens\n"
+	.string "years ago, on a foggy morning.\p"
+	.string "It pointed right here. Look!$"
 
 Route101_Text_ThreeLights:
 	.string "PROF. SAKURA: {PLAYER}?\n"

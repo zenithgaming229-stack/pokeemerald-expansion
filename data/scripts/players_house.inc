@@ -9,16 +9,34 @@ PlayersHouse_1F_EventScript_EnterHouseMovingIn::
 	call_if_eq VAR_0x8005, MALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale
 	call_if_eq VAR_0x8005, FEMALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale
 	closemessage
+	call OraclePhoto_Reveal
+	applymovement LOCALID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
+	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	releaseall
+	end
+
+OraclePhoto_ResumeArrival::
+	lockall
+	msgbox PlayersHouse_1F_Text_IsntItNiceInHere, MSGBOX_DEFAULT
+	closemessage
+	call OraclePhoto_Reveal
+	releaseall
+	end
+
+OraclePhoto_Reveal:
 	playse SE_SHINY
 	fadescreen FADE_TO_WHITE
 	delay 8
 	fadescreen FADE_FROM_WHITE
 	msgbox OraclePhoto_Text_Window, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, OraclePhoto_Wave
+	setvar VAR_ROUTE101_STATE, 5
 	msgbox OraclePhoto_Text_Wait, MSGBOX_DEFAULT
 	goto OraclePhoto_ShowMom
 
 OraclePhoto_Wave:
+	setvar VAR_ROUTE101_STATE, 4
 	msgbox OraclePhoto_Text_Wave, MSGBOX_DEFAULT
 
 OraclePhoto_ShowMom:
@@ -29,11 +47,10 @@ OraclePhoto_ShowMom:
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
 	setvar VAR_LITTLEROOT_INTRO_STATE, 7
-	applymovement LOCALID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
-	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	releaseall
-	end
+	goto_if_set FLAG_SYS_CLOCK_SET, OraclePhoto_TimeReady
+	special InitTimeBasedEvents
+OraclePhoto_TimeReady:
+	return
 
 OraclePhoto_Text_Window:
 	.string "Your reflection in the photo\n"
@@ -62,13 +79,7 @@ PlayersHouse_1F_Movement_PlayerWalkIn:
 	step_end
 
 PlayersHouse_1F_EventScript_MomGoSeeRoom::
-	msgbox PlayersHouse_1F_Text_ArentYouInterestedInRoom, MSGBOX_DEFAULT
-	closemessage
-	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFasterUp
-	applymovement LOCALID_PLAYER, PlayersHouse_1F_Movement_MovePlayerAwayFromDoor
-	waitmovement 0
-	releaseall
-	end
+	goto OraclePhoto_ResumeArrival
 
 LittlerootTown_BrendansHouse_2F_EventScript_WallClock::
 	lockall
@@ -83,49 +94,7 @@ LittlerootTown_MaysHouse_2F_EventScript_WallClock::
 	end
 
 PlayersHouse_2F_EventScript_WallClock::
-	goto_if_set FLAG_SET_WALL_CLOCK, PlayersHouse_2F_EventScript_CheckWallClock
-	msgbox PlayersHouse_2F_Text_ClockIsStopped, MSGBOX_DEFAULT
-	call PlayersHouse_2F_EventScript_SetWallClock
-	delay 30
-	setvar VAR_LITTLEROOT_INTRO_STATE, 6
-	setflag FLAG_SET_WALL_CLOCK
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
-	checkplayergender
-	call_if_eq VAR_RESULT, MALE, PlayersHouse_2F_EventScript_MomComesUpstairsMale
-	call_if_eq VAR_RESULT, FEMALE, PlayersHouse_2F_EventScript_MomComesUpstairsFemale
-	playse SE_EXIT
-	removeobject VAR_0x8008
-	releaseall
-	end
-
-PlayersHouse_2F_EventScript_MomComesUpstairsMale::
-	setvar VAR_0x8008, LOCALID_PLAYERS_HOUSE_2F_MOM
-	addobject VAR_0x8008
-	applymovement VAR_0x8008, PlayersHouse_2F_Movement_MomEntersMale
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	msgbox PlayersHouse_2F_Text_HowDoYouLikeYourRoom, MSGBOX_DEFAULT
-	closemessage
-	applymovement VAR_0x8008, PlayersHouse_2F_Movement_MomExitsMale
-	waitmovement 0
-	return
-
-PlayersHouse_2F_EventScript_MomComesUpstairsFemale::
-	setvar VAR_0x8008, LOCALID_PLAYERS_HOUSE_2F_MOM
-	addobject VAR_0x8008
-	applymovement VAR_0x8008, PlayersHouse_2F_Movement_MomEntersFemale
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	msgbox PlayersHouse_2F_Text_HowDoYouLikeYourRoom, MSGBOX_DEFAULT
-	closemessage
-	applymovement VAR_0x8008, PlayersHouse_2F_Movement_MomExitsFemale
-	waitmovement 0
-	return
-
-PlayersHouse_2F_EventScript_CheckWallClock::
+	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 5, OraclePhoto_ResumeArrival
 	goto_if_set FLAG_SYS_POKEMON_GET, OraclePhoto_WithPartner
 	msgbox OraclePhoto_Text_North, MSGBOX_DEFAULT
 	releaseall
@@ -145,41 +114,6 @@ OraclePhoto_Text_Partner:
 	.string "You hold the photo up to the light.\p"
 	.string "The figure waves at {STR_VAR_1}.\n"
 	.string "This time, you wave back.$"
-
-PlayersHouse_2F_EventScript_SetWallClock::
-	fadescreen FADE_TO_BLACK
-	special StartWallClock
-	return
-
-PlayersHouse_2F_Movement_MomEntersMale:
-	delay_8
-	walk_down
-	walk_in_place_faster_left
-	delay_16
-	delay_8
-	walk_left
-	step_end
-
-PlayersHouse_2F_Movement_MomExitsMale:
-	walk_right
-	walk_up
-	delay_8
-	step_end
-
-PlayersHouse_2F_Movement_MomEntersFemale:
-	delay_8
-	walk_down
-	walk_in_place_faster_right
-	delay_16
-	delay_8
-	walk_right
-	step_end
-
-PlayersHouse_2F_Movement_MomExitsFemale:
-	walk_left
-	walk_up
-	delay_8
-	step_end
 
 PlayersHouse_1F_EventScript_SetWatchedBroadcast::
 	setvar VAR_LITTLEROOT_INTRO_STATE, 7

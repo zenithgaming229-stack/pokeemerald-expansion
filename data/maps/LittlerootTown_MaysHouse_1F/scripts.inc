@@ -54,16 +54,7 @@ LittlerootTown_MaysHouse_1F_OnFrame:
 	.2byte 0
 
 LittlerootTown_MaysHouse_1F_EventScript_GoUpstairsToSetClock::
-	lockall
-	msgbox PlayersHouse_1F_Text_GoSetTheClock, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_PLAYER, LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs
-	applymovement LOCALID_PLAYERS_HOUSE_1F_MOM, LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs
-	waitmovement 0
-	warp MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F, 1, 1
-	waitstate
-	releaseall
-	end
+	goto OraclePhoto_ResumeArrival
 
 LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs:
 	walk_up
