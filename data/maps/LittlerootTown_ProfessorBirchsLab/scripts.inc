@@ -682,13 +682,12 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
 	.string "There's a lot of love there.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
-	.string "PROF. SAKURA: Thank you, {PLAYER}!\p"
-	.string "I was studying a strange light near\n"
-	.string "the village when you found me.\p"
-	.string "Your bond with that POKéMON was\n"
-	.string "remarkable, even in your first battle.\p"
-	.string "I'd like you to keep your new partner.\n"
-	.string "Perhaps you'll help solve this mystery.\p"
+	.string "PROF. SAKURA: I remember taking\n"
+	.string "that photo of your mom.\p"
+	.string "The window was empty then.\p"
+	.string "Look at it now. There's a\n"
+	.string "{STR_VAR_1} beside you!\p"
+	.string "I think you two belong together.\p"
 	.string "{PLAYER} received the {STR_VAR_1}!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:

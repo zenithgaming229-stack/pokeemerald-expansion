@@ -284,18 +284,17 @@ LittlerootTown_BrendansHouse_1F_Movement_BrendanGoUpstairs2:
 	step_end
 
 PlayersHouse_1F_Text_IsntItNiceInHere:
-	.string "MOM: See, {PLAYER}?\n"
-	.string "Isn't it nice in here, too?$"
+	.string "MOM: That's me at your age,\n"
+	.string "standing by the front door.\p"
+	.string "Now look at the window above me.$"
 
-PlayersHouse_1F_Text_MoversPokemonGoSetClock:
-	.string "The mover's POKéMON do all the work\n"
-	.string "of moving us in and cleaning up after.\l"
-	.string "This is so convenient!\p"
-	.string "{PLAYER}, your room is upstairs.\n"
-	.string "Go check it out, dear!\p"
-	.string "DAD bought you a new clock to mark\n"
-	.string "our move here.\l"
-	.string "Don't forget to set it!$"
+OraclePhoto_Text_Family:
+	.string "MOM: That's your face, {PLAYER}!\n"
+	.string "You weren't even born yet.\p"
+	.string "PROF. SAKURA took this picture.\n"
+	.string "Her family lives next door.\p"
+	.string "Go introduce yourself. Maybe\n"
+	.string "they know where to find her.$"
 
 PlayersHouse_1F_Text_ArentYouInterestedInRoom:
 	.string "MOM: Well, {PLAYER}?\p"
@@ -330,8 +329,8 @@ PlayersHouse_1F_Text_SeeYouHoney:
 	.string "MOM: See you, honey!$"
 
 PlayersHouse_1F_Text_DidYouMeetProfBirch:
-	.string "MOM: Did you introduce yourself to\n"
-	.string "PROF. SAKURA?$"
+	.string "MOM: Try the house next door.\n"
+	.string "Ask about PROF. SAKURA.$"
 
 PlayersHouse_1F_Text_YouShouldRestABit:
 	.string "MOM: How are you doing, {PLAYER}?\n"

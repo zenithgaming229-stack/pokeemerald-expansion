@@ -8,14 +8,44 @@ PlayersHouse_1F_EventScript_EnterHouseMovingIn::
 	waitmovement 0
 	call_if_eq VAR_0x8005, MALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale
 	call_if_eq VAR_0x8005, FEMALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale
-	msgbox PlayersHouse_1F_Text_MoversPokemonGoSetClock, MSGBOX_DEFAULT
 	closemessage
-	setvar VAR_LITTLEROOT_INTRO_STATE, 4
+	playse SE_SHINY
+	fadescreen FADE_TO_WHITE
+	delay 8
+	fadescreen FADE_FROM_WHITE
+	msgbox OraclePhoto_Text_Window, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, OraclePhoto_Wave
+	msgbox OraclePhoto_Text_Wait, MSGBOX_DEFAULT
+	goto OraclePhoto_ShowMom
+
+OraclePhoto_Wave:
+	msgbox OraclePhoto_Text_Wave, MSGBOX_DEFAULT
+
+OraclePhoto_ShowMom:
+	msgbox OraclePhoto_Text_Family, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_SET_WALL_CLOCK
+	setflag FLAG_SYS_TV_HOME
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
+	setvar VAR_LITTLEROOT_INTRO_STATE, 7
 	applymovement LOCALID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
 	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
 	releaseall
 	end
+
+OraclePhoto_Text_Window:
+	.string "Your reflection in the photo\n"
+	.string "raises a hand. Wave back?$"
+
+OraclePhoto_Text_Wave:
+	.string "You wave. The figure smiles and\n"
+	.string "points north through the glass.$"
+
+OraclePhoto_Text_Wait:
+	.string "You hold still. The figure draws\n"
+	.string "an arrow in the mist. North.$"
 
 PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale::
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
@@ -96,11 +126,25 @@ PlayersHouse_2F_EventScript_MomComesUpstairsFemale::
 	return
 
 PlayersHouse_2F_EventScript_CheckWallClock::
-	incrementgamestat GAME_STAT_CHECKED_CLOCK
-	fadescreen FADE_TO_BLACK
-	special Special_ViewWallClock
+	goto_if_set FLAG_SYS_POKEMON_GET, OraclePhoto_WithPartner
+	msgbox OraclePhoto_Text_North, MSGBOX_DEFAULT
 	releaseall
 	end
+
+OraclePhoto_WithPartner:
+	bufferleadmonspeciesname STR_VAR_1
+	msgbox OraclePhoto_Text_Partner, MSGBOX_DEFAULT
+	releaseall
+	end
+
+OraclePhoto_Text_North:
+	.string "The old photo is tucked into the\n"
+	.string "frame. A tiny arrow points north.$"
+
+OraclePhoto_Text_Partner:
+	.string "You hold the photo up to the light.\p"
+	.string "The figure waves at {STR_VAR_1}.\n"
+	.string "This time, you wave back.$"
 
 PlayersHouse_2F_EventScript_SetWallClock::
 	fadescreen FADE_TO_BLACK

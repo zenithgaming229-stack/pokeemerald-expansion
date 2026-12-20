@@ -6,7 +6,7 @@ LittlerootTown_MapScripts::
 
 	@ State descriptions for VAR_LITTLEROOT_TOWN_STATE
 	@ 1: Met Rival
-	@ 2: Saving Birch
+	@ 2: First field trial
 	@ 3: Received Pokedex
 	@ 4: Received Running Shoes
 
@@ -36,6 +36,7 @@ LittlerootTown_MapScripts::
 
 LittlerootTown_EventScript_InitOracleArrival::
 	setflag FLAG_HIDE_MAP_NAME_POPUP
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	checkplayergender
@@ -267,10 +268,10 @@ OracleArrival_Text_Reach:
 	.string "Reach out?$"
 
 OracleArrival_Text_Touch:
-	.string "It lands on your palm.\n"
-	.string "You feel a tiny ticking.\p"
+	.string "A petal rests on your palm.\n"
+	.string "It feels warm.\p"
 	.string "A voice whispers your name.\n"
-	.string "“{PLAYER}… Wake the clock.”$"
+	.string "“{PLAYER}… Find me in the photo.”$"
 
 OracleArrival_Text_Watch:
 	.string "The lights slip through the glass\n"
@@ -981,11 +982,11 @@ LittlerootTown_EventScript_GiveRunningShoes::
 	return
 
 LittlerootTown_Text_OurNewHomeLetsGoInside:
-	.string "MOM: {PLAYER}! Did you hear that?\p"
-	.string "That was the clock in your room.\n"
-	.string "But I haven't put the batteries in!\p"
-	.string "What a welcome to PETALBROOK…\n"
-	.string "Come on, let's check upstairs.$"
+	.string "MOM: {PLAYER}, come look at this!\p"
+	.string "I found a photo of this house\n"
+	.string "in one of our boxes.\p"
+	.string "There's someone in the window.\n"
+	.string "I think you know them.$"
 
 LittlerootTown_Text_WaitPlayer:
 	.string "MOM: Wait, {PLAYER}!$"
@@ -1045,17 +1046,15 @@ LittlerootTown_Text_DangerousIfYouDontHavePokemon:
 	.string "your own POKéMON.$"
 
 LittlerootTown_Text_CanYouGoSeeWhatsHappening:
-	.string "Um, hi!\p"
-	.string "There are scary POKéMON outside!\n"
-	.string "I can hear their cries!\p"
-	.string "I want to go see what's going on,\n"
-	.string "but I don't have any POKéMON…\p"
-	.string "Can you go see what's happening\n"
-	.string "for me?$"
+	.string "Did you see those lights?\p"
+	.string "They flew right into the bag\n"
+	.string "beside PROF. SAKURA!\p"
+	.string "She's just up the path.\n"
+	.string "Go see for yourself!$"
 
 LittlerootTown_Text_YouSavedBirch:
-	.string "You saved PROF. SAKURA!\n"
-	.string "I'm so glad!$"
+	.string "Oh! One of the lights is\n"
+	.string "following you now!$"
 
 LittlerootTown_Text_GoodLuckCatchingPokemon:
 	.string "Are you going to catch POKéMON?\n"
