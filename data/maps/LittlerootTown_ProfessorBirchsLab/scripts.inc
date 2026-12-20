@@ -103,20 +103,58 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	.2byte 0
 
 OracleLab_Select:
-	goto_if_eq VAR_ROUTE101_STATE, 4, OracleLab_Wave
-	msgbox OracleLab_Text_Arrow, MSGBOX_DEFAULT
-	goto OracleLab_Lights
-OracleLab_Wave:
-	msgbox OracleLab_Text_Wave, MSGBOX_DEFAULT
-OracleLab_Lights:
+	msgbox OracleLab_Text_Missing, MSGBOX_DEFAULT
 	closemessage
-	playse SE_SHINY
+OracleEcho_Play:
+	delay 18
+	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Wave
+	call OracleEcho_First
+	delay 46
+	call OracleEcho_Second
+	delay 16
+	call OracleEcho_Third
+	message OracleEcho_Text_OneTwo
+	goto OracleEcho_Answer
+OracleEcho_Wave:
+	call OracleEcho_First
+	delay 16
+	call OracleEcho_Second
+	delay 46
+	call OracleEcho_Third
+	message OracleEcho_Text_TwoOne
+OracleEcho_Answer:
+	waitmessage
+	multichoice 15, 2, MULTI_ORACLE_ECHO, TRUE
+	closemessage
+	goto_if_eq VAR_RESULT, 2, OracleEcho_Play
+	goto_if_eq VAR_RESULT, 0, OracleEcho_CheckWave
+	goto_if_ne VAR_ROUTE101_STATE, 4, OracleEcho_Found
+	goto OracleEcho_Retry
+OracleEcho_CheckWave:
+	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Found
+OracleEcho_Retry:
+	msgbox OracleEcho_Text_Hint, MSGBOX_DEFAULT
+	closemessage
+	goto OracleEcho_Play
+OracleEcho_First:
+	playse SE_BALL_BOUNCE_1
 	dofieldeffectsparkle 5, 4, 0
-	delay 12
+	return
+OracleEcho_Second:
+	playse SE_BALL_BOUNCE_1
 	dofieldeffectsparkle 6, 4, 0
-	delay 12
+	return
+OracleEcho_Third:
+	playse SE_BALL_BOUNCE_1
 	dofieldeffectsparkle 7, 4, 0
-	delay 22
+	return
+OracleEcho_Found:
+	playse SE_SHINY
+	fadescreen FADE_TO_WHITE
+	delay 8
+	fadescreen FADE_FROM_WHITE
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	waitmovement 0
 	msgbox OracleLab_Text_Choose, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_BIRCH_LAB_STATE, 1
@@ -129,18 +167,35 @@ OracleLab_Lights:
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
 	return
 
-OracleLab_Text_Wave:
-	.string "PROF. SAKURA: You waved back!\p"
-	.string "I saw you through my lens when\n"
-	.string "I took that picture years ago.$"
-OracleLab_Text_Arrow:
-	.string "PROF. SAKURA: See that arrow?\p"
-	.string "It points to an empty spot in\n"
-	.string "the photo, right beside you.$"
+OracleLab_Text_Missing:
+	.string "SAKURA: When I took that photo,\n"
+	.string "a tiny POKéMON sat on the sill.\p"
+	.string "The instant the camera clicked,\n"
+	.string "it vanished. Only its shadow stayed.\p"
+	.string "Every night since then, I hear\n"
+	.string "tapping inside the picture.\p"
+	.string "There it is! Try tapping back\n"
+	.string "in the same rhythm.$"
+
+OracleEcho_Text_OneTwo:
+	.string "Tap…       Tap, tap!\n"
+	.string "How will you answer?$"
+
+OracleEcho_Text_TwoOne:
+	.string "Tap, tap…       Tap!\n"
+	.string "How will you answer?$"
+
+OracleEcho_Text_Hint:
+	.string "SAKURA: Count the flashes before\n"
+	.string "the long pause. Then count again.$"
+
 OracleLab_Text_Choose:
-	.string "Each light has settled on a\n"
-	.string "different POKé BALL.\p"
-	.string "Which one feels familiar?$"
+	.string "A tiny shape slips out of the\n"
+	.string "photo and darts across the desk!\p"
+	.string "SAKURA: It's back! But which\n"
+	.string "POKé BALL did it hide in?\p"
+	.string "Hold out your hand. See which\n"
+	.string "one taps back.$"
 @ This is just where the game tells you its yours and lets you nickname it
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
 	lockall
@@ -721,12 +776,12 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
 	.string "There's a lot of love there.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
-	.string "PROF. SAKURA: I remember taking\n"
-	.string "that photo of your mom.\p"
-	.string "The window was empty then.\p"
-	.string "Look at it now. There's a\n"
-	.string "{STR_VAR_1} beside you!\p"
-	.string "I think you two belong together.\p"
+	.string "Tap, tap! The ball rocks gently\n"
+	.string "in your palm.\p"
+	.string "SAKURA: A {STR_VAR_1}!\n"
+	.string "Look at the photo now.\p"
+	.string "The two of you are standing\n"
+	.string "together in the window.\p"
 	.string "{PLAYER} received the {STR_VAR_1}!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:

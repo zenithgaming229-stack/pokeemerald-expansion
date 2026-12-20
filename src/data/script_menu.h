@@ -1115,6 +1115,13 @@ static const struct MenuAction sMultichoiceList_Eggs_Victories_Quit[] = {
     {gText_ShopQuit}
 };
 
+static const struct MenuAction sOracleEcho[] =
+{
+    {COMPOUND_STRING("Two, then one")},
+    {COMPOUND_STRING("One, then two")},
+    {COMPOUND_STRING("Listen again")},
+};
+
 static const struct MenuAction sMultichoiceList_HOF_Eggs_Victories_Quit[] = {
     {gText_HallOfFame},
     {sText_Eggs},
@@ -1293,6 +1300,7 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_HOF_EGGS_QUIT]                              = MULTICHOICE(sMultichoiceList_HOF_Eggs_Quit),
     [MULTI_HOF_VICTORIES_QUIT]                         = MULTICHOICE(sMultichoiceList_HOF_Victories_Quit),
     [MULTI_EGGS_VICTORIES_QUIT]                        = MULTICHOICE(sMultichoiceList_Eggs_Victories_Quit),
+    [MULTI_ORACLE_ECHO] = MULTICHOICE(sOracleEcho),
     [MULTI_HOF_EGGS_VICTORIES_QUIT]                    = MULTICHOICE(sMultichoiceList_HOF_Eggs_Victories_Quit),
 };
 
