@@ -47,10 +47,10 @@ static const u8 sOracleWelcome[] = _("Welcome to the world of POKéMON!\p"
     "I study the POKéMON of HOSHIN.\p");
 static const u8 sOracleMainSpeech[] = _("Our region is home to ancient\p"
     "shrines and countless POKéMON.\p"
-    "Strange lights have appeared\p"
-    "across HOSHIN recently.\p"
-    "Could the ancient ORACLE\p"
-    "be awakening?\p");
+    "A tremor uncovered a lost shrine.\p"
+    "An expedition sets out today.\p"
+    "But the ancient roads of HOSHIN\p"
+    "may be changing…\p");
 static const u8 sOracleReady[] = _("Your adventure begins today!\p"
     "Meet new friends, discover POKéMON,\p"
     "and uncover the secrets of HOSHIN!\p");

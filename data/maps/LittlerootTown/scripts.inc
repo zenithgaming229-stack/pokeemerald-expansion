@@ -6,7 +6,7 @@ LittlerootTown_MapScripts::
 
 	@ State descriptions for VAR_LITTLEROOT_TOWN_STATE
 	@ 1: Met Rival
-	@ 2: First field trial
+	@ 2: Expedition briefing
 	@ 3: Received Pokedex
 	@ 4: Received Running Shoes
 
@@ -17,7 +17,7 @@ LittlerootTown_MapScripts::
 	@ 4: Legacy house arrival state
 	@ 5: Legacy bedroom arrival state
 	@ 6: Legacy completed clock state
-	@ 7: Told to go meet rival
+	@ 7: Expedition briefing complete
 
 	@ State descriptions for VAR_LITTLEROOT_HOUSES_STATE_MAY
 	@                    and VAR_LITTLEROOT_HOUSES_STATE_BRENDAN
@@ -132,31 +132,44 @@ LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
 	return
 
 OracleLab_CheckInvitation:
-	goto_if_eq VAR_LITTLEROOT_TOWN_STATE, 0, OracleLab_NotYet
+	goto_if_lt VAR_LITTLEROOT_INTRO_STATE, 3, OracleLab_NotYet
 	goto_if_ge VAR_LITTLEROOT_TOWN_STATE, 3, OracleLab_NotYet
 	setvar VAR_TEMP_F, 1
 OracleLab_NotYet:
 	return
 
+@ Entry point also handles older saves from the former opening.
 OracleLab_Invite::
 	lockall
-	setvar VAR_TEMP_F, 0
-	playse SE_M_HEAL_BELL
 	msgbox OracleLab_Text_Invite, MSGBOX_DEFAULT
 	closemessage
+	goto OracleExpedition_WarpLab
+
+OracleExpedition_WarpLab:
+	setvar VAR_TEMP_F, 0
+	setvar VAR_LITTLEROOT_INTRO_STATE, 7
 	setvar VAR_LITTLEROOT_TOWN_STATE, 2
 	setvar VAR_BIRCH_LAB_STATE, 2
+	setflag FLAG_SET_WALL_CLOCK
+	setflag FLAG_SYS_TV_HOME
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN
 	clearflag FLAG_HIDE_MAP_NAME_POPUP
 	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH
+	goto_if_set FLAG_SYS_CLOCK_SET, OracleExpedition_TimeReady
+	special InitTimeBasedEvents
+OracleExpedition_TimeReady:
 	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 5
 	waitstate
 	releaseall
 	end
 
 OracleLab_Text_Invite:
-	.string "The photograph warms in your hand.\p"
-	.string "Three lights drift from the paper\n"
-	.string "and slip into SAKURA's lab.$"
+	.string "A busy morning in PETALBROOK.\p"
+	.string "PROF. SAKURA has called you to\n"
+	.string "her lab for an expedition briefing.$"
 
 LittlerootTown_OnFrame:
 	map_script_2 VAR_TEMP_F, 1, OracleLab_Invite
@@ -166,149 +179,61 @@ LittlerootTown_OnFrame:
 	.2byte 0
 
 LittlerootTown_EventScript_ArrivalMale::
-	lockall
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
-	call LittlerootTown_EventScript_GoInsideWithMom
-	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 8, 8
-	waitstate
-	releaseall
-	end
+	goto OracleExpedition_Arrival
 
 LittlerootTown_EventScript_ArrivalFemale::
-	lockall
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
-	call LittlerootTown_EventScript_GoInsideWithMom
-	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
-	waitstate
-	releaseall
-	end
+	goto OracleExpedition_Arrival
 
-LittlerootTown_EventScript_GoInsideWithMom::
-	call OracleArrival_ThreeLights
+OracleExpedition_Arrival:
+	lockall
+	delay 12
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
 	addobject LOCALID_LITTLEROOT_MOM
-	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomExitHouse
+	applymovement LOCALID_LITTLEROOT_MOM, OracleExpedition_MomApproach
 	waitmovement 0
 	closedoor VAR_0x8004, VAR_0x8005
 	waitdooranim
-	delay 10
-	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachPlayer
+	applymovement LOCALID_PLAYER, Common_Movement_FaceRight
 	waitmovement 0
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachDoor
-	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
+	playse SE_M_EARTHQUAKE
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
+	applymovement LOCALID_LITTLEROOT_MOM, Common_Movement_ExclamationMark
 	waitmovement 0
+	delay 20
+	msgbox OracleExpedition_Text_Rumble, MSGBOX_DEFAULT
+	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
-	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomEnterHouse
-	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerEnterHouse
+	applymovement LOCALID_LITTLEROOT_MOM, OracleExpedition_MomReturn
 	waitmovement 0
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
-	setvar VAR_LITTLEROOT_INTRO_STATE, 3
-	hideplayer
+	removeobject LOCALID_LITTLEROOT_MOM
 	closedoor VAR_0x8004, VAR_0x8005
 	waitdooranim
-	clearflag FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN
-	clearflag FLAG_HIDE_MAP_NAME_POPUP
-	return
+	goto OracleExpedition_WarpLab
 
-LittlerootTown_Movement_MomExitHouse:
+OracleExpedition_MomApproach:
 	walk_down
-	step_end
-
-LittlerootTown_Movement_MomApproachPlayer:
 	walk_down
-	walk_in_place_faster_left
+	face_left
 	step_end
 
-LittlerootTown_Movement_MomApproachDoor:
-	delay_16
-	delay_8
-	walk_up
-	step_end
-
-LittlerootTown_Movement_MomEnterHouse:
-	walk_up
-	set_invisible
-	step_end
-
-LittlerootTown_Movement_PlayerApproachDoor:
-	delay_16
-	delay_8
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-LittlerootTown_Movement_PlayerEnterHouse:
+OracleExpedition_MomReturn:
 	walk_up
 	walk_up
 	step_end
 
-OracleArrival_ThreeLights:
-	delay 18
-	applymovement LOCALID_PLAYER, Common_Movement_FaceUp
-	waitmovement 0
-	playse SE_M_HEAL_BELL
-	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 2, OracleArrival_East
-	dofieldeffectsparkle 2, 8, 0
-	delay 14
-	dofieldeffectsparkle 6, 8, 0
-	delay 14
-	dofieldeffectsparkle 4, 9, 0
-	goto OracleArrival_Listen
-
-OracleArrival_East:
-	dofieldeffectsparkle 11, 8, 0
-	delay 14
-	dofieldeffectsparkle 15, 8, 0
-	delay 14
-	dofieldeffectsparkle 13, 9, 0
-
-OracleArrival_Listen:
-	delay 14
-	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
-	waitmovement 0
-	msgbox OracleArrival_Text_Reach, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, OracleArrival_Touch
-	msgbox OracleArrival_Text_Watch, MSGBOX_DEFAULT
-	goto OracleArrival_Chime
-
-OracleArrival_Touch:
-	closemessage
-	playse SE_SHINY
-	fadescreen FADE_TO_WHITE
-	delay 8
-	fadescreen FADE_FROM_WHITE
-	msgbox OracleArrival_Text_Touch, MSGBOX_DEFAULT
-
-OracleArrival_Chime:
-	closemessage
-	playse SE_M_HEAL_BELL
-	delay 24
-	applymovement LOCALID_PLAYER, Common_Movement_FaceRight
-	waitmovement 0
-	return
-
-OracleArrival_Text_Reach:
-	.string "Three lights fall like petals.\p"
-	.string "One stops in front of you.\n"
-	.string "Reach out?$"
-
-OracleArrival_Text_Touch:
-	.string "A petal rests on your palm.\n"
-	.string "It feels warm.\p"
-	.string "A voice whispers your name.\n"
-	.string "“{PLAYER}… Find me in the photo.”$"
-
-OracleArrival_Text_Watch:
-	.string "The lights slip through the glass\n"
-	.string "of an upstairs window.\p"
-	.string "For a second, you see yourself\n"
-	.string "looking back down at you.$"
+OracleExpedition_Text_Rumble:
+	.string "MOM: That came from the mountain!\p"
+	.string "SAKURA mentioned more tremors.\n"
+	.string "Come back if you need anything.\p"
+	.string "Head straight to her lab, dear.$"
 
 LittlerootTown_EventScript_BeginDexUpgradeScene::
 	lockall
@@ -1013,11 +938,11 @@ LittlerootTown_EventScript_GiveRunningShoes::
 	return
 
 LittlerootTown_Text_OurNewHomeLetsGoInside:
-	.string "MOM: {PLAYER}, come look at this!\p"
-	.string "I found a photo of this house\n"
-	.string "in one of our boxes.\p"
-	.string "There's someone in the window.\n"
-	.string "I think you know them.$"
+	.string "MOM: Welcome to PETALBROOK!\p"
+	.string "We can unpack later. SAKURA sent\n"
+	.string "an urgent note this morning.\p"
+	.string "She's organising an expedition\n"
+	.string "and asked you to join her.$"
 
 LittlerootTown_Text_WaitPlayer:
 	.string "MOM: Wait, {PLAYER}!$"
@@ -1078,11 +1003,11 @@ LittlerootTown_Text_DangerousIfYouDontHavePokemon:
 
 LittlerootTown_Text_CanYouGoSeeWhatsHappening:
 	.string "PROF. SAKURA is in her lab!\n"
-	.string "She wants to see your photo.$"
+	.string "She is briefing the expedition.$"
 
 LittlerootTown_Text_YouSavedBirch:
-	.string "Oh! One of the lights is\n"
-	.string "following you now!$"
+	.string "You joined SAKURA's expedition!\n"
+	.string "Tell me what you discover!$"
 
 LittlerootTown_Text_GoodLuckCatchingPokemon:
 	.string "Are you going to catch POKéMON?\n"

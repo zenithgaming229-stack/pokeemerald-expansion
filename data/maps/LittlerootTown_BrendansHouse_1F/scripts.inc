@@ -274,22 +274,14 @@ LittlerootTown_BrendansHouse_1F_Movement_BrendanGoUpstairs2:
 	step_end
 
 PlayersHouse_1F_Text_IsntItNiceInHere:
-	.string "MOM: That's me at your age,\n"
-	.string "standing by the front door.\p"
-	.string "Now look at the window above me.$"
+	.string "MOM: Make yourself at home.$"
 
 OraclePhoto_Text_Family:
-	.string "MOM: That's your face, {PLAYER}!\n"
-	.string "You weren't even born yet.\p"
-	.string "PROF. SAKURA took this picture.\n"
-	.string "Her family lives next door.\p"
-	.string "Go introduce yourself. Maybe\n"
-	.string "they know where to find her.$"
+	.string "MOM: SAKURA is waiting at the lab.\n"
+	.string "You can explore the house later.$"
 
 PlayersHouse_1F_Text_ArentYouInterestedInRoom:
-	.string "MOM: Well, {PLAYER}?\p"
-	.string "Aren't you interested in seeing your\n"
-	.string "very own room?$"
+	.string "MOM: Your room is upstairs.$"
 
 PlayersHouse_1F_Text_OhComeQuickly:
 	.string "MOM: Oh! {PLAYER}, {PLAYER}!\n"
@@ -305,18 +297,15 @@ PlayersHouse_1F_Text_ItsOverWeMissedHim:
 	.string "Too bad.$"
 
 PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor:
-	.string "Oh, yes.\n"
-	.string "One of DAD's friends lives in town.\p"
-	.string "PROF. SAKURA is her name.\p"
-	.string "She lives right next door, so you should\n"
-	.string "go over and introduce yourself.$"
+	.string "MOM: Head to SAKURA's lab.\n"
+	.string "She is waiting for the briefing.$"
 
 PlayersHouse_1F_Text_SeeYouHoney:
 	.string "MOM: See you, honey!$"
 
 PlayersHouse_1F_Text_DidYouMeetProfBirch:
-	.string "MOM: Try the house next door.\n"
-	.string "Ask about PROF. SAKURA.$"
+	.string "MOM: SAKURA is waiting in her lab.\n"
+	.string "You can come back any time.$"
 
 PlayersHouse_1F_Text_YouShouldRestABit:
 	.string "MOM: How are you doing, {PLAYER}?\n"

@@ -103,121 +103,32 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	.2byte 0
 
 OracleLab_Select:
-	msgbox OracleLab_Text_Missing, MSGBOX_DEFAULT
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL
+	addobject LOCALID_BIRCHS_LAB_RIVAL
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_SOUTH
+	turnobject LOCALID_BIRCHS_LAB_RIVAL, DIR_SOUTH
+	msgbox OracleExpedition_Text_SakuraBriefing, MSGBOX_DEFAULT
 	closemessage
-
-OracleEcho_Play:
-	msgbox OracleEcho_Text_Observe, MSGBOX_DEFAULT
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_EAST
+	msgbox OracleExpedition_Text_RivalReport, MSGBOX_DEFAULT
 	closemessage
-	delay 15
-	goto_if_eq VAR_ROUTE101_STATE, 4, OracleEcho_Wave
-	call OracleEcho_Right
-	call OracleEcho_Middle
-	call OracleEcho_Left
-	goto OracleEcho_ArrowFirst
-
-OracleEcho_Wave:
-	call OracleEcho_Middle
-	call OracleEcho_Left
-	call OracleEcho_Right
-	goto OracleEcho_WaveFirst
-
-OracleEcho_ArrowFirst:
-	call OracleEcho_AskFirst
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 2, OracleEcho_Retry
-	call OracleEcho_Right
-	goto OracleEcho_ArrowSecond
-
-OracleEcho_ArrowSecond:
-	call OracleEcho_AskSecond
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 1, OracleEcho_Retry
-	call OracleEcho_Middle
-	goto OracleEcho_ArrowThird
-
-OracleEcho_ArrowThird:
-	call OracleEcho_AskThird
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 0, OracleEcho_Retry
-	call OracleEcho_Left
-	goto OracleEcho_Found
-
-OracleEcho_WaveFirst:
-	call OracleEcho_AskFirst
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 1, OracleEcho_Retry
-	call OracleEcho_Middle
-	goto OracleEcho_WaveSecond
-
-OracleEcho_WaveSecond:
-	call OracleEcho_AskSecond
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 0, OracleEcho_Retry
-	call OracleEcho_Left
-	goto OracleEcho_WaveThird
-
-OracleEcho_WaveThird:
-	call OracleEcho_AskThird
-	goto_if_eq VAR_RESULT, 3, OracleEcho_Play
-	goto_if_ne VAR_RESULT, 2, OracleEcho_Retry
-	call OracleEcho_Right
-	goto OracleEcho_Found
-
-OracleEcho_AskFirst:
-	message OracleEcho_Text_First
-	waitmessage
-	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_SOUTH
+	msgbox OracleExpedition_Text_Journal, MSGBOX_DEFAULT
 	closemessage
-	return
-
-OracleEcho_AskSecond:
-	message OracleEcho_Text_Second
-	waitmessage
-	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
-	closemessage
-	return
-
-OracleEcho_AskThird:
-	message OracleEcho_Text_Third
-	waitmessage
-	multichoice 17, 1, MULTI_ORACLE_ECHO, TRUE
-	closemessage
-	return
-
-OracleEcho_Retry:
-	msgbox OracleEcho_Text_Hint, MSGBOX_DEFAULT
-	closemessage
-	goto OracleEcho_Play
-
-OracleEcho_Left:
-	playse SE_M_HEAL_BELL
-	dofieldeffectsparkle 5, 4, 0
-	waitfieldeffect FLDEFF_SPARKLE
-	delay 10
-	return
-
-OracleEcho_Middle:
-	playse SE_M_HEAL_BELL
-	dofieldeffectsparkle 6, 4, 0
-	waitfieldeffect FLDEFF_SPARKLE
-	delay 10
-	return
-
-OracleEcho_Right:
-	playse SE_M_HEAL_BELL
-	dofieldeffectsparkle 7, 4, 0
-	waitfieldeffect FLDEFF_SPARKLE
-	delay 10
-	return
-
-OracleEcho_Found:
-	playse SE_SHINY
-	fadescreen FADE_TO_WHITE
-	delay 8
-	fadescreen FADE_FROM_WHITE
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
 	waitmovement 0
+	msgbox OracleExpedition_Text_RivalLeaves, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_RIVAL, OracleExpedition_RivalExit
+	waitmovement 0
+	playse SE_EXIT
+	removeobject LOCALID_BIRCHS_LAB_RIVAL
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL
+	setvar VAR_LITTLEROOT_RIVAL_STATE, 3
+	setflag FLAG_RIVAL_LEFT_FOR_ROUTE103
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
+	clearflag FLAG_HIDE_ROUTE_103_RIVAL
 	msgbox OracleLab_Text_Choose, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_BIRCH_LAB_STATE, 1
@@ -226,42 +137,52 @@ OracleEcho_Found:
 	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_RESCUED_BIRCH
 	setvar VAR_ROUTE101_STATE, 3
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
 	return
 
-OracleLab_Text_Missing:
-	.string "SAKURA: A tiny creature vanished\n"
-	.string "the moment I took that photo.\p"
-	.string "Its shadow has been trapped in\n"
-	.string "the paper all these years.\p"
-	.string "Now three echoes have appeared!\n"
-	.string "They are trying to find a way out.$"
+OracleExpedition_RivalExit:
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	step_end
 
-OracleEcho_Text_Observe:
-	.string "THE THREE ECHOES\p"
-	.string "Watch the lights above the desk.\n"
-	.string "Touch them in the same order.$"
+OracleExpedition_Text_SakuraBriefing:
+	.string "PROF. SAKURA: Good, you're here.\p"
+	.string "Last night a tremor opened a path\n"
+	.string "beneath an ancient mountain shrine.\p"
+	.string "We found this field journal there.\n"
+	.string "My assistant can tell you more.$"
 
-OracleEcho_Text_First:
-	.string "Which light flashed FIRST?$"
-OracleEcho_Text_Second:
-	.string "Which light flashed NEXT?$"
-OracleEcho_Text_Third:
-	.string "Which light flashed LAST?$"
+OracleExpedition_Text_RivalReport:
+	.string "{RIVAL}: I was with the survey team.\p"
+	.string "We followed a path for ten minutes\n"
+	.string "and ended up back at the camp.\p"
+	.string "It happened three times. Then we\n"
+	.string "found the journal under a stone.$"
 
-OracleEcho_Text_Hint:
-	.string "SAKURA: They're still here.\n"
-	.string "Watch the order once more.$"
+OracleExpedition_Text_Journal:
+	.string "SAKURA: The last page is dated\n"
+	.string "tomorrow. Listen to what it says.\p"
+	.string "“When the shrine bells fall silent,\n"
+	.string "the roads will change again.”\p"
+	.string "I need two new field researchers\n"
+	.string "to map the safe routes.$"
+
+OracleExpedition_Text_RivalLeaves:
+	.string "{RIVAL}: I'm heading north to survey\n"
+	.string "the shore on ROUTE 103.\p"
+	.string "Meet me there once you have a\n"
+	.string "partner. We'll compare notes!$"
 
 OracleLab_Text_Choose:
-	.string "A tiny shape slips out of the\n"
-	.string "photo and darts across the desk!\p"
-	.string "SAKURA: It's back! But which\n"
-	.string "POKé BALL did it hide in?\p"
-	.string "Hold out your hand. See which\n"
-	.string "one taps back.$"
-@ This is just where the game tells you its yours and lets you nickname it
+	.string "SAKURA: Before you leave, you need\n"
+	.string "a partner you can trust.\p"
+	.string "These three are ready for the field.\n"
+	.string "Choose the one you want to train.$"
+
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
 	lockall
 	call_if_unset FLAG_SYS_POKEMON_GET, OracleLab_Select
@@ -282,10 +203,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_NicknameStarter::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival
-	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival
-	end
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, MSGBOX_DEFAULT
@@ -841,12 +759,9 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
 	.string "There's a lot of love there.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
-	.string "Tap, tap! The ball rocks gently\n"
-	.string "in your palm.\p"
-	.string "SAKURA: A {STR_VAR_1}!\n"
-	.string "Look at the photo now.\p"
-	.string "The two of you are standing\n"
-	.string "together in the window.\p"
+	.string "SAKURA: Excellent choice, {PLAYER}.\p"
+	.string "You'll need {STR_VAR_1} beside you\n"
+	.string "when the roads start to change.\p"
 	.string "{PLAYER} received the {STR_VAR_1}!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:
@@ -854,23 +769,16 @@ LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:
 	.string "give a nickname to that {STR_VAR_1}?$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival:
-	.string "PROF. SAKURA: If you work at POKéMON\n"
-	.string "and gain experience, I think you'll make\l"
-	.string "an extremely good TRAINER.\p"
-	.string "My kid, {RIVAL}, is also studying\n"
-	.string "POKéMON while helping me out.\p"
-	.string "{PLAYER}{KUN}, don't you think it might be\n"
-	.string "a good idea to go see {RIVAL}?$"
+	.string "SAKURA: Meet {RIVAL} on ROUTE 103.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou:
-	.string "PROF. SAKURA: Great!\n"
-	.string "{RIVAL} should be happy, too.\p"
-	.string "Get {RIVAL} to teach you what it\n"
-	.string "means to be a TRAINER.$"
+	.string "SAKURA: Follow the northern road.\n"
+	.string "{RIVAL} will be on ROUTE 103.\p"
+	.string "Come back together after the survey.\n"
+	.string "I'll prepare your research equipment.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay:
-	.string "PROF. SAKURA: Oh, don't be that way.\n"
-	.string "You should go meet my kid.$"
+	.string "SAKURA: Take care out there.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "PROF. SAKURA: {RIVAL}?\n"

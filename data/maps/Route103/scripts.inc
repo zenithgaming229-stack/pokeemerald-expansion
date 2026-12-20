@@ -287,17 +287,14 @@ Route103_EventScript_Isabelle::
 	end
 
 Route103_Text_MayRoute103Pokemon:
-	.string "MAY: Let's see… The POKéMON found\n"
-	.string "on ROUTE 103 include…$"
+	.string "{RIVAL}: I've finished my survey.$"
 
 Route103_Text_MayLetsBattle:
-	.string "Oh, hi, {PLAYER}{KUN}!\p"
-	.string "…Oh, I see, my dad gave you\n"
-	.string "a POKéMON as a gift.\p"
-	.string "Since we're here, let's have a quick\n"
-	.string "battle!\p"
-	.string "I'll give you a taste of what being\n"
-	.string "a TRAINER is like.$"
+	.string "{RIVAL}: Hey, {PLAYER}!\p"
+	.string "The road here is safe for now.\n"
+	.string "Before we report back to SAKURA,\l"
+	.string "let's test how our partners work\l"
+	.string "with us in a battle.$"
 
 Route103_Text_MayDefeated:
 	.string "Wow! That's great!\n"
@@ -314,16 +311,14 @@ Route103_Text_MayTimeToHeadBack:
 	.string "the LAB.$"
 
 Route103_Text_BrendanRoute103Pokemon:
-	.string "BRENDAN: Okay, so it's this one and\n"
-	.string "that one that live on ROUTE 103…$"
+	.string "{RIVAL}: I've finished my survey.$"
 
 Route103_Text_BrendanLetsBattle:
-	.string "Hey, it's {PLAYER}!\p"
-	.string "…Oh, yeah, Dad gave you a POKéMON.\p"
-	.string "Since we're here, how about a little\n"
-	.string "battle?\p"
-	.string "I'll teach you what being a TRAINER's\n"
-	.string "about!$"
+	.string "{RIVAL}: Hey, {PLAYER}!\p"
+	.string "The road here is safe for now.\n"
+	.string "Before we report back to SAKURA,\l"
+	.string "let's test how our partners work\l"
+	.string "with us in a battle.$"
 
 Route103_Text_BrendanDefeated:
 	.string "Huh, {PLAYER}, you're not too shabby.$"

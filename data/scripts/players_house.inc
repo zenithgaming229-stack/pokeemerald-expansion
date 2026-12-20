@@ -1,114 +1,28 @@
+@ Older saves in the player house join the new briefing directly.
 PlayersHouse_1F_EventScript_EnterHouseMovingIn::
-	msgbox PlayersHouse_1F_Text_IsntItNiceInHere, MSGBOX_DEFAULT
-	applymovement VAR_0x8004, Common_Movement_FacePlayer
-	waitmovement 0
-	call_if_eq VAR_0x8005, MALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale
-	call_if_eq VAR_0x8005, FEMALE, PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale
-	closemessage
-	call OraclePhoto_Reveal
-	applymovement LOCALID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
-	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	releaseall
-	end
+	goto OracleLab_Invite
 
 OraclePhoto_ResumeArrival::
-	lockall
-	msgbox PlayersHouse_1F_Text_IsntItNiceInHere, MSGBOX_DEFAULT
-	closemessage
-	call OraclePhoto_Reveal
-	releaseall
-	end
-
-OraclePhoto_Reveal:
-	playse SE_SHINY
-	fadescreen FADE_TO_WHITE
-	delay 8
-	fadescreen FADE_FROM_WHITE
-	msgbox OraclePhoto_Text_Window, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, OraclePhoto_Wave
-	setvar VAR_ROUTE101_STATE, 5
-	msgbox OraclePhoto_Text_Wait, MSGBOX_DEFAULT
-	goto OraclePhoto_ShowMom
-
-OraclePhoto_Wave:
-	setvar VAR_ROUTE101_STATE, 4
-	msgbox OraclePhoto_Text_Wave, MSGBOX_DEFAULT
-
-OraclePhoto_ShowMom:
-	msgbox OraclePhoto_Text_Family, MSGBOX_DEFAULT
-	closemessage
-	setflag FLAG_SET_WALL_CLOCK
-	setflag FLAG_SYS_TV_HOME
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
-	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
-	setvar VAR_LITTLEROOT_INTRO_STATE, 7
-	goto_if_set FLAG_SYS_CLOCK_SET, OraclePhoto_TimeReady
-	special InitTimeBasedEvents
-OraclePhoto_TimeReady:
-	return
-
-OraclePhoto_Text_Window:
-	.string "Your reflection in the photo\n"
-	.string "raises a hand. Wave back?$"
-
-OraclePhoto_Text_Wave:
-	.string "You wave. The figure smiles and\n"
-	.string "points north through the glass.$"
-
-OraclePhoto_Text_Wait:
-	.string "You hold still. The figure draws\n"
-	.string "an arrow in the mist. North.$"
-
-PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale::
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	return
-
-PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale::
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	return
-
-PlayersHouse_1F_Movement_PlayerWalkIn:
-	walk_up
-	step_end
+	goto OracleLab_Invite
 
 PlayersHouse_1F_EventScript_MomGoSeeRoom::
-	goto OraclePhoto_ResumeArrival
+	goto OracleLab_Invite
 
 LittlerootTown_BrendansHouse_2F_EventScript_OraclePhoto::
-	lockall
-	setvar VAR_0x8004, MALE
 	goto PlayersHouse_2F_EventScript_OraclePhoto
-	end
 
 LittlerootTown_MaysHouse_2F_EventScript_OraclePhoto::
-	lockall
-	setvar VAR_0x8004, FEMALE
 	goto PlayersHouse_2F_EventScript_OraclePhoto
-	end
 
 PlayersHouse_2F_EventScript_OraclePhoto::
-	goto_if_set FLAG_SYS_POKEMON_GET, OraclePhoto_WithPartner
-	msgbox OraclePhoto_Text_North, MSGBOX_DEFAULT
+	lockall
+	msgbox OracleExpedition_Text_FamilyPicture, MSGBOX_DEFAULT
 	releaseall
 	end
 
-OraclePhoto_WithPartner:
-	bufferleadmonspeciesname STR_VAR_1
-	msgbox OraclePhoto_Text_Partner, MSGBOX_DEFAULT
-	releaseall
-	end
-
-OraclePhoto_Text_North:
-	.string "The old photo is tucked into the\n"
-	.string "frame. A tiny arrow points north.$"
-
-OraclePhoto_Text_Partner:
-	.string "You hold the photo up to the light.\p"
-	.string "The figure waves at {STR_VAR_1}.\n"
-	.string "This time, you wave back.$"
+OracleExpedition_Text_FamilyPicture:
+	.string "A family picture from before the\n"
+	.string "move to PETALBROOK.$"
 
 PlayersHouse_1F_EventScript_SetWatchedBroadcast::
 	setvar VAR_LITTLEROOT_INTRO_STATE, 7
