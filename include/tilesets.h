@@ -9,6 +9,12 @@ extern const struct Tileset *const gTilesetPointer_SecretBaseRedCave;
 
 extern const struct Tileset gTileset_Building;
 extern const struct Tileset gTileset_BuildingFrlg;
+extern const struct Tileset gTileset_RenHouse;
+extern const struct Tileset gTileset_RenRoom;
+extern const struct Tileset gTileset_HikariHouse;
+extern const struct Tileset gTileset_HikariRoom;
+extern const struct Tileset gTileset_SakuraLab;
+extern const struct Tileset gTileset_SakuraLabTable;
 extern const struct Tileset gTileset_BrendansMaysHouse;
 extern const struct Tileset gTileset_GenericBuilding1;
 extern const struct Tileset gTileset_General;

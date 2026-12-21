@@ -1037,7 +1037,9 @@ static bool32 IsPlayerHousePCTile(u32 tileId)
     if (IS_FRLG)
         return FALSE;
 
-    return gMapHeader.mapLayout->secondaryTileset == &gTileset_BrendansMaysHouse
+    return (gMapHeader.mapLayout->secondaryTileset == &gTileset_BrendansMaysHouse
+         || gMapHeader.mapLayout->secondaryTileset == &gTileset_RenRoom
+         || gMapHeader.mapLayout->secondaryTileset == &gTileset_HikariRoom)
         && (tileId == METATILE_BrendansMaysHouse_BrendanPC_On
             || tileId == METATILE_BrendansMaysHouse_BrendanPC_Off
             || tileId == METATILE_BrendansMaysHouse_MayPC_On
