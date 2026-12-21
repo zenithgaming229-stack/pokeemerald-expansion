@@ -6,6 +6,9 @@
 #include "task.h"
 #include "battle_transition.h"
 #include "fieldmap.h"
+#include "constants/layouts.h"
+#include "constants/rtc.h"
+#include "overworld.h"
 
 static EWRAM_DATA struct {
     const u16 *src;
@@ -677,8 +680,53 @@ static void QueueAnimTiles_General_Waterfall(u16 timer)
 #define PETALBROOK_WATER_TILES 16
 static const u16 sPetalbrookWater[] = INCBIN_U16("data/tilesets/secondary/petalbrook/water.bin");
 
+// 16 frames per group. The bird stays away until the player leaves the bank.
+static const u16 sBrookLife[] = INCBIN_U16("data/tilesets/secondary/petalbrook/life.bin");
+static EWRAM_DATA u8 sBrookFlight = 0;
+
+static void UpdateBrookLife(u16 frame)
+{
+    bool32 night = gTimeOfDay == TIME_NIGHT || gTimeOfDay == TIME_EVENING;
+    u32 lamps = night ? 1 + frame % 3 : 0;
+    u32 smoke = frame;
+    u32 wings0 = night ? 15 : frame % 15;
+    u32 wings1 = night ? 15 : (frame + 7) % 15;
+    u32 bird;
+    bool32 nearby = FALSE;
+
+    if (gPlayerAvatar.objectEventId < OBJECT_EVENTS_COUNT)
+    {
+        const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+        s32 x = player->currentCoords.x - MAP_OFFSET - 18;
+        s32 y = player->currentCoords.y - MAP_OFFSET - 15;
+        nearby = player->active && player->isPlayer && x * x + y * y <= 9;
+    }
+    if (sBrookFlight == 0 && nearby)
+        sBrookFlight = 4;
+    else if (sBrookFlight >= 4 && sBrookFlight < 15)
+        sBrookFlight++;
+    else if (sBrookFlight == 15 && !nearby)
+        sBrookFlight = 0;
+    bird = night ? 15 : sBrookFlight ? sBrookFlight : frame / 4;
+
+        AppendTilesetAnimToBuffer(&sBrookLife[0 + (smoke * 4 + 0) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(520)), 3 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[0 + (smoke * 4 + 3) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(536)), 1 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[1024 + (wings0 * 4 + 0) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(537)), 2 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[1024 + (wings0 * 4 + 2) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(552)), 2 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[2048 + (wings1 * 4 + 0) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(554)), 1 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[2048 + (wings1 * 4 + 1) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(568)), 3 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[3072 + (bird * 8 + 0) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(584)), 3 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[3072 + (bird * 8 + 3) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(600)), 3 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[3072 + (bird * 8 + 6) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(618)), 1 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[3072 + (bird * 8 + 7) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(624)), 1 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(&sBrookLife[5120 + (lamps * 3 + 0) * 16], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(869)), 3 * TILE_SIZE_4BPP);
+}
+
 static void TilesetAnim_Petalbrook(u16 timer)
 {
+    if (timer % 6 == 3 && gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN)
+        UpdateBrookLife(timer / 6);
+
     if (timer % 3 == 2)
     {
         u32 frame = (timer / 3 + 1) % 16;
@@ -690,7 +738,8 @@ static void TilesetAnim_Petalbrook(u16 timer)
 void InitTilesetAnim_Petalbrook(void)
 {
     sSecondaryTilesetAnimCounter = 0;
-    sSecondaryTilesetAnimCounterMax = 16 * 3;
+    sBrookFlight = 0;
+    sSecondaryTilesetAnimCounterMax = 16 * 6;
     sSecondaryTilesetAnimCallback = TilesetAnim_Petalbrook;
 }
 

@@ -9323,6 +9323,17 @@
       "border_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/border.bin",
       "blockdata_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/map.bin",
       "layout_version": "frlg"
+    },
+    {
+      "id": "LAYOUT_PETALBROOK_ECHO_CHAMBER",
+      "name": "Petalbrook_EchoChamber_Layout",
+      "width": 13,
+      "height": 11,
+      "primary_tileset": "gTileset_Building",
+      "secondary_tileset": "gTileset_BrendansMaysHouse",
+      "border_filepath": "data/layouts/Petalbrook_EchoChamber/border.bin",
+      "blockdata_filepath": "data/layouts/Petalbrook_EchoChamber/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

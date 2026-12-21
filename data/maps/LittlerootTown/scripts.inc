@@ -64,6 +64,7 @@ OracleArrival_InitFemale:
 	end
 
 LittlerootTown_OnTransition:
+	call_if_set FLAG_SYS_POKEMON_GET, Brook_Routine
 	call_if_unset FLAG_SYS_POKEMON_GET, OracleLab_CheckInvitation
 	setflag FLAG_VISITED_LITTLEROOT_TOWN
 	call Common_EventScript_SetupRivalGfxId
@@ -275,14 +276,17 @@ LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale::
 	end
 
 LittlerootTown_EventScript_FatMan::
+	goto_if_set FLAG_SYS_POKEMON_GET, Brook_GEN
 	msgbox LittlerootTown_Text_CanUsePCToStoreItems, MSGBOX_NPC
 	end
 
 LittlerootTown_EventScript_Boy::
+	goto_if_set FLAG_SYS_POKEMON_GET, Brook_TAI
 	msgbox LittlerootTown_Text_BirchSpendsDaysInLab, MSGBOX_NPC
 	end
 
 LittlerootTown_EventScript_Twin::
+	goto_if_set FLAG_SYS_POKEMON_GET, Brook_MIO
 	lock
 	faceplayer
 	goto_if_set FLAG_ADVENTURE_STARTED, LittlerootTown_EventScript_GoodLuck
@@ -1038,15 +1042,82 @@ LittlerootTown_Text_BirchSomethingToShowYouAtLab:
 	.string "Let's go to my LAB.$"
 
 
-LittlerootTown_EventScript_OracleBell::
-	lockall
-	playse SE_M_HEAL_BELL
-	waitse
-	msgbox LittlerootTown_Text_OracleBell, MSGBOX_DEFAULT
-	releaseall
-	end
+Brook_Routine:
+	gettime
+	goto_if_lt VAR_0x8000, 6, Brook_Night
+	goto_if_ge VAR_0x8000, 18, Brook_Night
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 16, 10
+	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT
+	setobjectxyperm LOCALID_BROOK_GEN, 19, 14
+	setobjectmovementtype LOCALID_BROOK_GEN, MOVEMENT_TYPE_WANDER_UP_AND_DOWN
+	setobjectxyperm LOCALID_BROOK_TAI, 14, 16
+	setobjectmovementtype LOCALID_BROOK_TAI, MOVEMENT_TYPE_LOOK_AROUND
+	return
+Brook_Night:
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 19, 9
+	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_LOOK_AROUND
+	setobjectxyperm LOCALID_BROOK_GEN, 28, 10
+	setobjectmovementtype LOCALID_BROOK_GEN, MOVEMENT_TYPE_FACE_LEFT
+	setobjectxyperm LOCALID_BROOK_TAI, 14, 14
+	setobjectmovementtype LOCALID_BROOK_TAI, MOVEMENT_TYPE_WANDER_UP_AND_DOWN
+	return
 
-LittlerootTown_Text_OracleBell:
-	.string "The bell rings once.\n"
-	.string "A second note answers from\l"
-	.string "beneath the bridge...$"
+Brook_MIO:
+	lock
+	faceplayer
+	gettime
+	goto_if_lt VAR_0x8000, 6, Brook_MIO_Late
+	goto_if_ge VAR_0x8000, 18, Brook_MIO_Late
+	msgbox Brook_MIO_DayText, MSGBOX_DEFAULT
+	release
+	end
+Brook_MIO_Late:
+	msgbox Brook_MIO_NightText, MSGBOX_DEFAULT
+	release
+	end
+Brook_MIO_DayText:
+	.string "MIO: See those butterflies?\n"
+	.string "One landed on my sleeve!$"
+Brook_MIO_NightText:
+	.string "MIO: Listen at the shrine.\n"
+	.string "Two notes. Only one bell.$"
+
+Brook_GEN:
+	lock
+	faceplayer
+	gettime
+	goto_if_lt VAR_0x8000, 6, Brook_GEN_Late
+	goto_if_ge VAR_0x8000, 18, Brook_GEN_Late
+	msgbox Brook_GEN_DayText, MSGBOX_DEFAULT
+	release
+	end
+Brook_GEN_Late:
+	msgbox Brook_GEN_NightText, MSGBOX_DEFAULT
+	release
+	end
+Brook_GEN_DayText:
+	.string "GEN: I check these planks.\n"
+	.string "The river rose last night.$"
+Brook_GEN_NightText:
+	.string "GEN: I lit eight lamps.\n"
+	.string "Why do I see nine lights?$"
+
+Brook_TAI:
+	lock
+	faceplayer
+	gettime
+	goto_if_lt VAR_0x8000, 6, Brook_TAI_Late
+	goto_if_ge VAR_0x8000, 18, Brook_TAI_Late
+	msgbox Brook_TAI_DayText, MSGBOX_DEFAULT
+	release
+	end
+Brook_TAI_Late:
+	msgbox Brook_TAI_NightText, MSGBOX_DEFAULT
+	release
+	end
+Brook_TAI_DayText:
+	.string "TAI: I help SAKURA test\n"
+	.string "the water near the bridge.$"
+Brook_TAI_NightText:
+	.string "TAI: A bell under the river?\n"
+	.string "Can sound swim upstream?$"
