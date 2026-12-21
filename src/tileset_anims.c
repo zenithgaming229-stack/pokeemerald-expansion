@@ -676,7 +676,7 @@ static void QueueAnimTiles_General_Waterfall(u16 timer)
 // One 16x16 4bpp petal frame every six ticks, on a separate bank from the water.
 static const u16 sPetalbrookPetals[] = INCBIN_U16("data/tilesets/secondary/petalbrook/petals.bin");
 
-// 12 frames of 4bpp tiles, ordered as falls (16), channel (16) and pool (4).
+// 12 frames of 4bpp tiles, ordered as rapids (16), channel (16) and pool (4).
 // The 96-tick cycle plays the water twice and the petals once.
 #define PETALBROOK_WATER_TILES 36
 static const u16 sPetalbrookWater[] = INCBIN_U16("data/tilesets/secondary/petalbrook/water.bin");

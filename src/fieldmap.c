@@ -54,6 +54,19 @@ static inline u16 GetBorderBlockAt(int x, int y)
 {
     const struct MapLayout *mapLayout = gMapHeader.mapLayout;
 
+    // Continue the forest river off both edges. The ordinary two-tile tree
+    // border would otherwise close the channel. Only undefined border cells
+    // reach this function, leaving Route 101 and collision handling intact.
+    if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN
+        && x >= MAP_OFFSET + 20 && x <= MAP_OFFSET + 29
+        && (y < MAP_OFFSET || y >= MAP_OFFSET + mapLayout->height))
+    {
+        s32 row = (y - MAP_OFFSET) & 1;
+        if (y >= MAP_OFFSET)
+            row += mapLayout->height - 2;
+        return mapLayout->map[row * mapLayout->width + (x - MAP_OFFSET)] | MAPGRID_IMPASSABLE;
+    }
+
     if (mapLayout->isFrlg)
     {
         s32 xprime;
