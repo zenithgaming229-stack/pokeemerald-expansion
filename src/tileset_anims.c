@@ -673,32 +673,24 @@ static void QueueAnimTiles_General_Waterfall(u16 timer)
     AppendTilesetAnimToBuffer(gTilesetAnims_General_Waterfall[i], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(496)), 6 * TILE_SIZE_4BPP);
 }
 
-// One 16x16 4bpp petal frame every six ticks, on a separate bank from the water.
-static const u16 sPetalbrookPetals[] = INCBIN_U16("data/tilesets/secondary/petalbrook/petals.bin");
-
 // The river repeats every 32 pixels. Each frame advances two pixels south.
 #define PETALBROOK_WATER_TILES 16
 static const u16 sPetalbrookWater[] = INCBIN_U16("data/tilesets/secondary/petalbrook/water.bin");
 
 static void TilesetAnim_Petalbrook(u16 timer)
 {
-    // Keep the transfer separate from the petals on ticks divisible by six.
     if (timer % 3 == 2)
     {
         u32 frame = (timer / 3 + 1) % 16;
         AppendTilesetAnimToBuffer(&sPetalbrookWater[frame * PETALBROOK_WATER_TILES * (TILE_SIZE_4BPP / sizeof(u16))],
                                    (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(987)), PETALBROOK_WATER_TILES * TILE_SIZE_4BPP);
     }
-
-    if (timer % 6 == 0)
-        AppendTilesetAnimToBuffer(&sPetalbrookPetals[(timer / 6) * 64],
-                                   (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(899)), 4 * TILE_SIZE_4BPP);
 }
 
 void InitTilesetAnim_Petalbrook(void)
 {
     sSecondaryTilesetAnimCounter = 0;
-    sSecondaryTilesetAnimCounterMax = 16 * 6;
+    sSecondaryTilesetAnimCounterMax = 16 * 3;
     sSecondaryTilesetAnimCallback = TilesetAnim_Petalbrook;
 }
 

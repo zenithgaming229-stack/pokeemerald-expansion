@@ -64,6 +64,16 @@ static inline u16 GetBorderBlockAt(int x, int y)
         s32 row = (y - MAP_OFFSET) & 1;
         if (y >= MAP_OFFSET)
             row += mapLayout->height - 2;
+        // Use the interlocking forest tiles above the northern bank.
+        if (row == 1 && x >= MAP_OFFSET + 26)
+            return mapLayout->map[(mapLayout->height - 1) * mapLayout->width + 30 + ((x - MAP_OFFSET) & 1)] | MAPGRID_IMPASSABLE;
+
+        // Keep the solid bank boulders at the boundary, without repeating
+        // them along the off-map continuation of the stream.
+        if (row == 1 && (x == MAP_OFFSET + 20 || x == MAP_OFFSET + 25))
+            row = 0;
+        if (row == mapLayout->height - 2 && (x == MAP_OFFSET + 24 || x == MAP_OFFSET + 29))
+            row++;
         return mapLayout->map[row * mapLayout->width + (x - MAP_OFFSET)] | MAPGRID_IMPASSABLE;
     }
 
