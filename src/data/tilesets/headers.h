@@ -42,15 +42,18 @@ const struct Tileset gTileset_General =
 };
 
 
-static const u32 sPetalbrookTiles[] = INCGFX_U32("data/tilesets/secondary/petalbrook/tiles.png", ".4bpp.fastSmol", "-num_tiles 391 -Wnum_tiles");
+// Route 101 shares this bank so both edges remain valid during camera scrolls.
+// Keep the southern Oldale metatiles, their tile indices and palettes 9/10
+// identical to Petalburg. Petals occupy secondary tiles 387 through 390.
+static const u32 sPetalbrookTiles[] = INCGFX_U32("data/tilesets/secondary/petalbrook/tiles.png", ".4bpp.fastSmol", "-num_tiles 489 -Wnum_tiles");
 static const u16 sPetalbrookPalettes[][16] =
 {
     [0] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/00.pal", ".gbapal"),
-    [2] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/02.pal", ".gbapal"),
+    [1] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/02.pal", ".gbapal"),
     [6] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/06.pal", ".gbapal"),
     [7] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/07.pal", ".gbapal"),
-    [8] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/08.pal", ".gbapal"),
-    [9] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/09.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/09.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/petalburg/palettes/09.pal", ".gbapal"),
     [10] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/10.pal", ".gbapal"),
     [11] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/11.pal", ".gbapal"),
     [12] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/12.pal", ".gbapal"),
@@ -62,7 +65,7 @@ const struct Tileset gTileset_Petalbrook =
 {
     .isCompressed = TRUE,
     .isSecondary = TRUE,
-    .swapPalettes = SWAP_PAL(7) | SWAP_PAL(9),
+    .swapPalettes = SWAP_PAL(7) | SWAP_PAL(8),
     .tiles = sPetalbrookTiles,
     .palettes = sPetalbrookPalettes,
     .metatiles = sPetalbrookMetatiles,
