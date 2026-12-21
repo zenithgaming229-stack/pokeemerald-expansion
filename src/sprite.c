@@ -2,6 +2,9 @@
 #include "sprite.h"
 #include "main.h"
 #include "overworld.h"
+#include "fieldmap.h"
+#include "event_object_movement.h"
+#include "constants/layouts.h"
 #include "palette.h"
 #include "string_util.h"
 #include "text.h"
@@ -310,6 +313,32 @@ void AnimateSprites(void)
     }
 }
 
+// Apply the deck profile only to the rendered player. Camera tracking, grid
+// coordinates, scripted movement and jump offsets retain their usual values.
+static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
+{
+    // First half of the 64-pixel arch, mirrored at the crown.
+    static const u8 rise[32] =
+    {
+        0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10,
+    };
+    s16 left, top;
+    s32 x, feet;
+
+    if (gPlayerAvatar.objectEventId >= OBJECT_EVENTS_COUNT
+        || !gObjectEvents[gPlayerAvatar.objectEventId].active
+        || !gObjectEvents[gPlayerAvatar.objectEventId].isPlayer
+        || gObjectEvents[gPlayerAvatar.objectEventId].spriteId != gPlayerAvatar.spriteId)
+        return 0;
+
+    SetSpritePosToMapCoords(MAP_OFFSET + 23, MAP_OFFSET + 10, &left, &top);
+    x = (s16)(sprite->x - left);
+    feet = (s16)(sprite->y - sprite->centerToCornerVecY - top);
+    if ((u32)x >= 64 || feet <= 0 || feet > 32)
+        return 0;
+    return rise[x < 32 ? x : 63 - x];
+}
+
 void BuildOamBuffer(void)
 {
     bool32 oamLoadDisabled;
@@ -347,6 +376,8 @@ void BuildOamBuffer(void)
         {
             sprite->oam.x = sprite->x + sprite->x2 + sprite->centerToCornerVecX + gSpriteCoordOffsetX;
             sprite->oam.y = sprite->y + sprite->y2 + sprite->centerToCornerVecY + gSpriteCoordOffsetY;
+            if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN && index == gPlayerAvatar.spriteId)
+                sprite->oam.y -= PetalbrookBridgeLift(sprite);
         }
         else
         {

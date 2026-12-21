@@ -41,6 +41,35 @@ const struct Tileset gTileset_General =
     .callback = InitTilesetAnim_General,
 };
 
+
+static const u32 sPetalbrookTiles[] = INCGFX_U32("data/tilesets/secondary/petalbrook/tiles.png", ".4bpp.fastSmol", "-num_tiles 391 -Wnum_tiles");
+static const u16 sPetalbrookPalettes[][16] =
+{
+    [0] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/00.pal", ".gbapal"),
+    [2] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/02.pal", ".gbapal"),
+    [6] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/09.pal", ".gbapal"),
+    [10] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/10.pal", ".gbapal"),
+    [11] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/11.pal", ".gbapal"),
+    [12] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/12.pal", ".gbapal"),
+};
+static const u16 sPetalbrookMetatiles[] = INCBIN_U16("data/tilesets/secondary/petalbrook/metatiles.bin");
+static const u16 sPetalbrookAttributes[] = INCBIN_U16("data/tilesets/secondary/petalbrook/metatile_attributes.bin");
+
+const struct Tileset gTileset_Petalbrook =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .swapPalettes = SWAP_PAL(7) | SWAP_PAL(9),
+    .tiles = sPetalbrookTiles,
+    .palettes = sPetalbrookPalettes,
+    .metatiles = sPetalbrookMetatiles,
+    .metatileAttributes = sPetalbrookAttributes,
+    .callback = InitTilesetAnim_Petalbrook,
+};
+
 const struct Tileset gTileset_Petalburg =
 {
     .isCompressed = TRUE,
