@@ -1,4 +1,4 @@
-// Field portraits occupy one 32x32 OBJ above the dialogue frame.
+// Named speakers use their native artwork. Other NPCs use a 32x32 field portrait.
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "palette.h"
@@ -10,7 +10,7 @@
 struct SpeakerArt
 {
     u16 colors[16];
-    u32 tiles[128];
+    u32 tiles[512];
 };
 
 #include "oracle_faces.h"
@@ -31,12 +31,26 @@ static const struct SpriteTemplate sSpeakerTemplate =
     .callback = SpriteCallbackDummy,
 };
 
+// Keep the frame descriptor alive until the engine finishes its tile transfer.
+static EWRAM_DATA struct SpriteFrameImage sLargeSpeakerFrame = {0};
+static const struct OamData sLargeSpeakerOam = {.size = 3};
+static const struct SpriteTemplate sLargeSpeakerTemplate =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_NONE,
+    .oam = &sLargeSpeakerOam,
+    .images = &sLargeSpeakerFrame,
+    .anims = gDummySpriteAnimTable,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
 static void ClearSpeakerPortrait(void)
 {
     if (sSpeakerId < MAX_SPRITES)
     {
         struct Sprite *sprite = &gSprites[sSpeakerId];
-        if (sprite->inUse && sprite->template == &sSpeakerTemplate)
+        if (sprite->inUse && (sprite->template == &sSpeakerTemplate || sprite->template == &sLargeSpeakerTemplate))
             DestroySprite(sprite);
         FreeSpritePaletteByTag(SPEAKER_PAL_TAG);
         sSpeakerId = MAX_SPRITES;
@@ -141,7 +155,8 @@ static void ShowSpeakerPortrait(void)
     const u16 *colors;
     if (art)
     {
-        memcpy(sSpeakerTiles, art->tiles, sizeof(sSpeakerTiles));
+        sLargeSpeakerFrame.data = art->tiles;
+        sLargeSpeakerFrame.size = sizeof(art->tiles);
         colors = art->colors;
     }
     else if (npc && MakeNpcPortrait(GetObjectEventGraphicsInfo(npc->graphicsId)))
@@ -154,7 +169,9 @@ static void ShowSpeakerPortrait(void)
     u32 slot = AllocSpritePalette(SPEAKER_PAL_TAG);
     if (slot >= 16)
         return;
-    u32 id = CreateSpriteAtEndUnchecked(&sSpeakerTemplate, GetNameboxWindowId() == WINDOW_NONE ? 24 : 112, 96, 0);
+    // Both visible regions end at y=112, just above the text.
+    s16 x = GetNameboxWindowId() == WINDOW_NONE ? (art ? 32 : 24) : (art ? 128 : 112);
+    u32 id = CreateSpriteAtEndUnchecked(art ? &sLargeSpeakerTemplate : &sSpeakerTemplate, x, 96, 0);
     if (id >= MAX_SPRITES)
     {
         FreeSpritePaletteByTag(SPEAKER_PAL_TAG);
