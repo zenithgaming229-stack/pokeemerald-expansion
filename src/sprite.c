@@ -3,6 +3,8 @@
 #include "main.h"
 #include "overworld.h"
 #include "fieldmap.h"
+#include "field_effect_helpers.h"
+#include "constants/event_objects.h"
 #include "event_object_movement.h"
 #include "constants/layouts.h"
 #include "palette.h"
@@ -313,7 +315,7 @@ void AnimateSprites(void)
     }
 }
 
-// Apply the deck profile only to the rendered player. Camera tracking, grid
+// Apply the deck profile to the player and their ground shadow. Camera tracking, grid
 // coordinates, scripted movement and jump offsets retain their usual values.
 static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
 {
@@ -323,7 +325,7 @@ static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
         0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10,
     };
     s16 left, top;
-    s32 x, feet;
+    s32 x, feet, edge, inset;
 
     if (gPlayerAvatar.objectEventId >= OBJECT_EVENTS_COUNT
         || !gObjectEvents[gPlayerAvatar.objectEventId].active
@@ -334,9 +336,14 @@ static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
     SetSpritePosToMapCoords(MAP_OFFSET + 23, MAP_OFFSET + 10, &left, &top);
     x = (s16)(sprite->x - left);
     feet = (s16)(sprite->y - sprite->centerToCornerVecY - top);
-    if ((u32)x >= 64 || feet <= 0 || feet > 32)
+    if (x <= -8 || x >= 71 || feet < 16 || feet > 32)
         return 0;
-    return rise[x < 32 ? x : 63 - x];
+
+    // Fit both walking lanes between the rails. Ease the near lane inward
+    // from the adjacent paving, including when moving sideways on the deck.
+    edge = x < 32 ? x : 63 - x;
+    inset = (feet - 16) * (edge < 8 ? edge + 8 : 16) / 32;
+    return (edge < 0 ? 0 : rise[edge]) + inset;
 }
 
 void BuildOamBuffer(void)
@@ -376,8 +383,10 @@ void BuildOamBuffer(void)
         {
             sprite->oam.x = sprite->x + sprite->x2 + sprite->centerToCornerVecX + gSpriteCoordOffsetX;
             sprite->oam.y = sprite->y + sprite->y2 + sprite->centerToCornerVecY + gSpriteCoordOffsetY;
-            if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN && index == gPlayerAvatar.spriteId)
-                sprite->oam.y -= PetalbrookBridgeLift(sprite);
+            if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN && gPlayerAvatar.spriteId < MAX_SPRITES
+                && (index == gPlayerAvatar.spriteId
+                    || (sprite->callback == UpdateShadowFieldEffect && sprite->data[0] == LOCALID_PLAYER)))
+                sprite->oam.y -= PetalbrookBridgeLift(&gSprites[gPlayerAvatar.spriteId]);
         }
         else
         {
