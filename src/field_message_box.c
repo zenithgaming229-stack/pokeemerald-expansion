@@ -132,6 +132,8 @@ bool8 ShowFieldMessageFromBuffer(void)
 
 static void ExpandStringAndStartDrawFieldMessage(const u8 *str, bool32 allowSkippingDelayWithButtonPress)
 {
+    // Preserve scripted speaker tokens before name expansion.
+    sPendingSpeaker = GetSpeakerArt(str, NUM_OBJ_EVENT_GFX);
     StringExpandPlaceholders(gStringVar4, str);
     TrySpawnNamebox(gStringVar4, NAME_BOX_BASE_TILE_NUM);
     AddTextPrinterForMessage(allowSkippingDelayWithButtonPress);
@@ -140,6 +142,7 @@ static void ExpandStringAndStartDrawFieldMessage(const u8 *str, bool32 allowSkip
 
 static void StartDrawFieldMessage(void)
 {
+    sPendingSpeaker = GetSpeakerArt(gStringVar4, NUM_OBJ_EVENT_GFX);
     AddTextPrinterForMessage(TRUE);
     CreateTask_DrawFieldMessage();
 }

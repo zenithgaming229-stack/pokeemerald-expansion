@@ -15,46 +15,40 @@ struct SpeakerArt
 
 #include "oracle_faces.h"
 
-#define SPEAKER_PAL_TAG (BLEND_IMMUNE_FLAG | 0x5731)
-static EWRAM_DATA u32 sSpeakerTiles[128] = {0};
-static EWRAM_INIT u8 sSpeakerId = MAX_SPRITES;
-static const struct SpriteFrameImage sSpeakerFrames[] = { obj_frame_tiles(sSpeakerTiles) };
-static const struct OamData sSpeakerOam = {.size = 2};
-static const struct SpriteTemplate sSpeakerTemplate =
-{
-    .tileTag = TAG_NONE,
-    .paletteTag = TAG_NONE,
-    .oam = &sSpeakerOam,
-    .images = sSpeakerFrames,
-    .anims = gDummySpriteAnimTable,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy,
-};
+#include "bg.h"
 
-// Keep the frame descriptor alive until the engine finishes its tile transfer.
-static EWRAM_DATA struct SpriteFrameImage sLargeSpeakerFrame = {0};
-static const struct OamData sLargeSpeakerOam = {.size = 3};
-static const struct SpriteTemplate sLargeSpeakerTemplate =
+// Field BG0 is 32 tiles wide. Keep the portrait above dialogue row 14,
+// outside the window frame graphics and below the map blocks at tile 0x300.
+#define FACE_TILE 0x280
+#define FACE_PAL BG_PLTT_ID(13)
+static EWRAM_DATA u32 sSpeakerTiles[128] = {0};
+static EWRAM_DATA const struct SpeakerArt *sPendingSpeaker = NULL;
+static EWRAM_DATA struct
 {
-    .tileTag = TAG_NONE,
-    .paletteTag = TAG_NONE,
-    .oam = &sLargeSpeakerOam,
-    .images = &sLargeSpeakerFrame,
-    .anims = gDummySpriteAnimTable,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy,
-};
+    u16 *map;
+    u16 saved[48], normal[16], faded[16];
+    u8 x, y, width, height;
+} sFace = {0};
 
 static void ClearSpeakerPortrait(void)
 {
-    if (sSpeakerId < MAX_SPRITES)
+    if (sFace.map && sFace.map == GetBgTilemapBuffer(0))
     {
-        struct Sprite *sprite = &gSprites[sSpeakerId];
-        if (sprite->inUse && (sprite->template == &sSpeakerTemplate || sprite->template == &sLargeSpeakerTemplate))
-            DestroySprite(sprite);
-        FreeSpritePaletteByTag(SPEAKER_PAL_TAG);
-        sSpeakerId = MAX_SPRITES;
+        for (u32 j = 0; j < sFace.height; j++)
+        {
+            for (u32 i = 0; i < sFace.width; i++)
+            {
+                u32 index = (sFace.y + j) * 32 + sFace.x + i;
+                u32 tile = j * sFace.width + i;
+                if (sFace.map[index] == ((13 << 12) | (FACE_TILE + tile)))
+                    sFace.map[index] = sFace.saved[tile];
+            }
+        }
+        memcpy(&gPlttBufferUnfaded[FACE_PAL], sFace.normal, 32);
+        memcpy(&gPlttBufferFaded[FACE_PAL], sFace.faded, 32);
+        CopyBgTilemapBufferToVram(0);
     }
+    sFace.map = NULL;
 }
 
 // Compare a game-encoded speaker label, without matching a name in the sentence.
@@ -75,11 +69,18 @@ static bool32 SpeakerLabel(const u8 *text, const char *label)
 
 static const struct SpeakerArt *GetSpeakerArt(const u8 *text, u32 gfx)
 {
-    if (SpeakerLabel(text, "MOM"))
+    if (text[0] == PLACEHOLDER_BEGIN && text[2] == CHAR_COLON)
+    {
+        if (text[1] == PLACEHOLDER_ID_RIVAL)
+            return gSaveBlock2Ptr->playerGender == FEMALE ? &sArtRen : &sArtHikari;
+        if (text[1] == PLACEHOLDER_ID_PLAYER)
+            return gSaveBlock2Ptr->playerGender == FEMALE ? &sArtHikari : &sArtRen;
+    }
+    if (text == gSpeakerNamesTable[SP_NAME_MOM] || SpeakerLabel(text, "MOM") || SpeakerLabel(text, "MUM"))
         return &sArtMom;
     if (SpeakerLabel(text, "PROF. SAKURA") || SpeakerLabel(text, "SAKURA"))
         return &sArtSakura;
-    if (gSpeakerName == gSpeakerNamesTable[SP_NAME_PLAYER]
+    if ((text == gSpeakerNamesTable[SP_NAME_PLAYER])
         || (gSaveBlock2Ptr->playerName[0] != EOS
             && !StringCompareN(text, gSaveBlock2Ptr->playerName, StringLength(gSaveBlock2Ptr->playerName))
             && text[StringLength(gSaveBlock2Ptr->playerName)] == CHAR_COLON))
@@ -150,34 +151,43 @@ static void ShowSpeakerPortrait(void)
             npc = obj;
     }
 
-    const struct SpeakerArt *art = GetSpeakerArt(gSpeakerName ? gSpeakerName : gStringVar4,
-                                                npc ? npc->graphicsId : NUM_OBJ_EVENT_GFX);
+    const struct SpeakerArt *art = sPendingSpeaker;
+    if (!art && gSpeakerName)
+        art = GetSpeakerArt(gSpeakerName, NUM_OBJ_EVENT_GFX);
+    if (!art)
+        art = GetSpeakerArt(gStringVar4, npc ? npc->graphicsId : NUM_OBJ_EVENT_GFX);
+
     const u16 *colors;
+    const u32 *tiles;
     if (art)
     {
-        sLargeSpeakerFrame.data = art->tiles;
-        sLargeSpeakerFrame.size = sizeof(art->tiles);
+        tiles = art->tiles;
         colors = art->colors;
     }
     else if (npc && MakeNpcPortrait(GetObjectEventGraphicsInfo(npc->graphicsId)))
     {
+        tiles = sSpeakerTiles;
         colors = &gPlttBufferUnfaded[OBJ_PLTT_ID(gSprites[npc->spriteId].oam.paletteNum)];
     }
     else
         return;
 
-    u32 slot = AllocSpritePalette(SPEAKER_PAL_TAG);
-    if (slot >= 16)
+    u16 *map = GetBgTilemapBuffer(0);
+    u32 width = art ? 8 : 4;
+    u32 height = art ? 6 : 4;
+    if (!map || LoadBgTiles(0, tiles, width * height * 32, FACE_TILE) == 0xFFFF)
         return;
-    // Both visible regions end at y=112, just above the text.
-    s16 x = GetNameboxWindowId() == WINDOW_NONE ? (art ? 32 : 24) : (art ? 128 : 112);
-    u32 id = CreateSpriteAtEndUnchecked(art ? &sLargeSpeakerTemplate : &sSpeakerTemplate, x, 96, 0);
-    if (id >= MAX_SPRITES)
-    {
-        FreeSpritePaletteByTag(SPEAKER_PAL_TAG);
-        return;
-    }
-    LoadPalette(colors, OBJ_PLTT_ID(slot), 32);
-    gSprites[id].oam.paletteNum = slot;
-    sSpeakerId = id;
+
+    sFace.map = map;
+    sFace.width = width;
+    sFace.height = height;
+    sFace.x = GetNameboxWindowId() == WINDOW_NONE ? (art ? 0 : 1) : 12;
+    sFace.y = 14 - height;
+    for (u32 j = 0; j < height; j++)
+        memcpy(&sFace.saved[j * width], &map[(sFace.y + j) * 32 + sFace.x], width * sizeof(u16));
+    memcpy(sFace.normal, &gPlttBufferUnfaded[FACE_PAL], 32);
+    memcpy(sFace.faded, &gPlttBufferFaded[FACE_PAL], 32);
+    LoadPalette(colors, FACE_PAL, 32);
+    WriteSequenceToBgTilemapBuffer(0, FACE_TILE, sFace.x, sFace.y, width, height, 13, 1);
+    CopyBgTilemapBufferToVram(0);
 }
