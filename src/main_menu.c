@@ -14,6 +14,7 @@
 #include "link.h"
 #include "main.h"
 #include "main_menu.h"
+#include "new_game.h"
 #include "menu.h"
 #include "list_menu.h"
 #include "mystery_event_menu.h"
@@ -743,6 +744,7 @@ static u32 InitMainMenu(bool8 returningFromOptionsMenu)
 
 #define tMenuType data[0]
 #define tCurrItem data[1]
+#define tOracleStartDir data[11]
 #define tItemCount data[12]
 #define tScrollArrowTaskId data[13]
 #define tIsScrolled data[14]
@@ -1015,6 +1017,8 @@ static bool8 HandleMainMenuInput(u8 taskId)
 
     if (JOY_NEW(A_BUTTON))
     {
+        // Remember the direction at confirmation, before the fade.
+        tOracleStartDir = gMain.heldKeysRaw & (DPAD_LEFT | DPAD_RIGHT);
         PlaySE(SE_SELECT);
         IsWirelessAdapterConnected();   // why bother calling this here? debug? Task_HandleMainMenuAPressed will check too
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
@@ -1199,6 +1203,14 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
 
             gPlttBufferUnfaded[0] = RGB_BLACK;
             gPlttBufferFaded[0] = RGB_BLACK;
+            if (action == ACTION_NEW_GAME && (gTasks[taskId].tOracleStartDir == DPAD_LEFT
+                || gTasks[taskId].tOracleStartDir == DPAD_RIGHT))
+            {
+                PrepareOracleLabStart(gTasks[taskId].tOracleStartDir == DPAD_LEFT ? MALE : FEMALE);
+                DestroyTask(taskId);
+                SetMainCallback2(CB2_NewGame);
+                break;
+            }
             gTasks[taskId].func = Task_NewGameBirchSpeech_Init;
             break;
         case ACTION_CONTINUE:
@@ -1298,6 +1310,7 @@ static void Task_DisplayMainMenuInvalidActionError(u8 taskId)
     }
 }
 
+#undef tOracleStartDir
 #undef tMenuType
 #undef tCurrItem
 #undef tItemCount

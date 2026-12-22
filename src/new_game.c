@@ -43,6 +43,7 @@
 #include "decoration_inventory.h"
 #include "secret_base.h"
 #include "string_util.h"
+#include "strings.h"
 #include "player_pc.h"
 #include "field_specials.h"
 #include "berry_powder.h"
@@ -159,6 +160,16 @@ void ResetMenuAndMonGlobals(void)
     ResetPokeblockScrollPositions();
 }
 
+static EWRAM_DATA bool8 sOracleLabStart = FALSE;
+
+void PrepareOracleLabStart(u8 gender)
+{
+    gSaveBlock2Ptr->playerGender = gender;
+    StringCopy(gSaveBlock2Ptr->playerName, gender == FEMALE
+        ? gText_ExpandedPlaceholder_May : gText_ExpandedPlaceholder_Brendan);
+    sOracleLabStart = TRUE;
+}
+
 void NewGameInitData(void)
 {
 #if IS_FRLG
@@ -219,6 +230,13 @@ void NewGameInitData(void)
     {
         RunScriptImmediately(EventScript_ResetAllMapFlags);
         RunScriptImmediately(LittlerootTown_EventScript_InitOracleArrival);
+        // Use the town's existing invitation and lab warp so the clock,
+        // rival graphics, story flags and starter event initialise normally.
+        if (sOracleLabStart)
+        {
+            sOracleLabStart = FALSE;
+            VarSet(VAR_LITTLEROOT_INTRO_STATE, 7);
+        }
     }
 #if IS_FRLG
         StringCopy(gSaveBlock1Ptr->rivalName, rivalName);
