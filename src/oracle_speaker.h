@@ -16,6 +16,7 @@ struct SpeakerArt
 #include "oracle_faces.h"
 
 #include "bg.h"
+#include "graphics.h"
 
 // Field BG0 is 32 tiles wide. Keep the portrait above dialogue row 14,
 // outside the window frame graphics and below the map blocks at tile 0x300.
@@ -26,9 +27,39 @@ static EWRAM_DATA const struct SpeakerArt *sPendingSpeaker = NULL;
 static EWRAM_DATA struct
 {
     u16 *map;
-    u16 saved[48], normal[16], faded[16];
+    u16 saved[48], frame[30], normal[16], faded[16];
     u8 x, y, width, height;
 } sFace = {0};
+
+// Only the upper edge is raised. The lower edge uses flipped copies of
+// the original frame, so leave its tiles and the text window untouched.
+#define FACE_FRAME_TILE (FACE_TILE + 48)
+static EWRAM_DATA u32 sFaceFrame[7 * 8] = {0};
+
+static void JoinPortraitToFrame(u16 *map)
+{
+    for (u32 tile = 0; tile < 7; tile++)
+    {
+        for (u32 row = 0; row < 8; row++)
+        {
+            u32 src = tile * 8 + (row < 5 ? row + 3 : 7);
+            memcpy(&sFaceFrame[tile * 8 + row], &gMessageBox_Gfx[src * 4], 4);
+        }
+    }
+    if (LoadBgTiles(0, sFaceFrame, sizeof(sFaceFrame), FACE_FRAME_TILE) == 0xFFFF)
+        return;
+
+    for (u32 x = 0; x < 30; x++)
+    {
+        u16 *entry = &map[14 * 32 + x];
+        u32 tile = (*entry & 0x3FF) - DLG_WINDOW_BASE_TILE_NUM;
+        if (tile < 7 && (*entry >> 12) == DLG_WINDOW_PALETTE_NUM)
+        {
+            sFace.frame[x] = *entry;
+            *entry = (*entry & 0xFC00) | (FACE_FRAME_TILE + tile);
+        }
+    }
+}
 
 static void ClearSpeakerPortrait(void)
 {
@@ -43,6 +74,13 @@ static void ClearSpeakerPortrait(void)
                 if (sFace.map[index] == ((13 << 12) | (FACE_TILE + tile)))
                     sFace.map[index] = sFace.saved[tile];
             }
+        }
+        for (u32 x = 0; x < 30; x++)
+        {
+            u16 *entry = &sFace.map[14 * 32 + x];
+            u32 tile = (*entry & 0x3FF) - FACE_FRAME_TILE;
+            if (tile < 7 && (*entry >> 12) == DLG_WINDOW_PALETTE_NUM)
+                *entry = sFace.frame[x];
         }
         memcpy(&gPlttBufferUnfaded[FACE_PAL], sFace.normal, 32);
         memcpy(&gPlttBufferFaded[FACE_PAL], sFace.faded, 32);
@@ -133,6 +171,27 @@ static bool32 MakeNpcPortrait(const struct ObjectEventGraphicsInfo *info)
             sSpeakerTiles[(y / 8) * 32 + tile * 8 + y % 8] = row;
         }
     }
+    // Short sprites may have blank rows at the bottom. Shift down in
+    // reverse order so the source pixels survive the in-place move.
+    u32 end = 32;
+    while (end)
+    {
+        u32 i = ((end - 1) / 8) * 32 + (end - 1) % 8;
+        if (sSpeakerTiles[i] | sSpeakerTiles[i + 8] | sSpeakerTiles[i + 16] | sSpeakerTiles[i + 24])
+            break;
+        end--;
+    }
+    if (!end)
+        return FALSE;
+    if (end < 32)
+    {
+        for (s32 y = 31; y >= 0; y--)
+        {
+            s32 sy = y - (32 - (s32)end);
+            for (u32 j = 0; j < 32; j += 8)
+                sSpeakerTiles[y / 8 * 32 + j + y % 8] = sy < 0 ? 0 : sSpeakerTiles[sy / 8 * 32 + j + sy % 8];
+        }
+    }
     return TRUE;
 }
 
@@ -178,6 +237,7 @@ static void ShowSpeakerPortrait(void)
     if (!map || LoadBgTiles(0, tiles, width * height * 32, FACE_TILE) == 0xFFFF)
         return;
 
+    JoinPortraitToFrame(map);
     sFace.map = map;
     sFace.width = width;
     sFace.height = height;
