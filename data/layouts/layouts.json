@@ -9341,7 +9341,7 @@
       "width": 32,
       "height": 28,
       "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_WhisperingGrove",
+      "secondary_tileset": "gTileset_Petalbrook",
       "border_filepath": "data/layouts/WhisperingGrove/border.bin",
       "blockdata_filepath": "data/layouts/WhisperingGrove/map.bin",
       "layout_version": "emerald"

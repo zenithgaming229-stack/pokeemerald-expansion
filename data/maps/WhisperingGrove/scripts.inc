@@ -371,7 +371,7 @@ Grove_Entry:
 	.string "WHISPERING GROVE\n"
 	.string "Survey trail beyond this point.\p"
 	.string "Stay on the path. Cross the stream\n"
-	.string "and follow the tracks north.$"
+	.string "and take the stone path north.$"
 Grove_Sign:
 	.string "East bank: old shrine.\n"
 	.string "West bank: PETALBROOK.$"
@@ -397,7 +397,7 @@ Grove_Safe:
 	.string "{RIVAL}: They're leaving! I can\n"
 	.string "get the bandage on now.\p"
 	.string "Did you hear that bell? There's\n"
-	.string "nothing hanging from that gate.$"
+	.string "no one inside that shrine.$"
 Grove_Memory:
 	.string "For a moment the steps are whole.\n"
 	.string "A hand presses against the stone.\p"

@@ -1503,18 +1503,3 @@ void InitTilesetAnim_CeladonGym(void)
 }
 
 
-static const u16 sGroveStream[] = INCBIN_U16("data/tilesets/secondary/whispering_grove/water.bin");
-
-static void AnimateGroveStream(u16 timer)
-{
-    if (timer % 4 == 0)
-        AppendTilesetAnimToBuffer(sGroveStream + (timer / 4) * 256,
-            (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(987)), 16 * TILE_SIZE_4BPP);
-}
-
-void InitTilesetAnim_WhisperingGrove(void)
-{
-    sSecondaryTilesetAnimCounter = 0;
-    sSecondaryTilesetAnimCounterMax = 64;
-    sSecondaryTilesetAnimCallback = AnimateGroveStream;
-}
