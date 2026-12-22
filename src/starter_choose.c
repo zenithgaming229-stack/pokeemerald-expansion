@@ -1,4 +1,5 @@
 #include "global.h"
+#include "string_util.h"
 #include "bg.h"
 #include "data.h"
 #include "decompress.h"
@@ -470,11 +471,14 @@ static void CB2_StarterChoose(void)
     UpdatePaletteFade();
 }
 
+static const u8 sGrovePrompt[] = _("Choose a partner for the trail.");
+static const u8 sGroveTypes[][16] = { _("GRASS / FLYING"), _("FIRE"), _("WATER") };
+
 static void Task_StarterChoose(u8 taskId)
 {
     CreateStarterPokemonLabel(gTasks[taskId].tStarterSelection);
     DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
-    AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
+    AddTextPrinterParameterized(0, FONT_NORMAL, IS_FRLG ? gText_BirchInTrouble : sGrovePrompt, 0, 1, 0, NULL);
     PutWindowTilemap(0);
     ScheduleBgCopyTilemapToVram(0);
     gTasks[taskId].func = Task_HandleStarterChooseInput;
@@ -575,7 +579,10 @@ static void CreateStarterPokemonLabel(u8 selection)
     u8 labelLeft, labelRight, labelTop, labelBottom;
 
     enum Species species = GetStarterPokemon(selection);
-    CopyMonCategoryText(species, categoryText);
+    if (IS_FRLG)
+        CopyMonCategoryText(species, categoryText);
+    else
+        StringCopy(categoryText, sGroveTypes[selection]);
     speciesName = GetSpeciesName(species);
 
     winTemplate = sWindowTemplate_StarterLabel;

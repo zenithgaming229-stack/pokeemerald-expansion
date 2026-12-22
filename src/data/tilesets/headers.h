@@ -1687,3 +1687,25 @@ const struct Tileset gTileset_SakuraLabTable =
     .metatileAttributes = sSakuraLabTableAttrs,
     .callback = NULL,
 };
+
+static const u32 sGroveTiles[] = INCGFX_U32("data/tilesets/secondary/whispering_grove/tiles.png", ".4bpp.fastSmol", "-num_tiles 495 -Wnum_tiles");
+static const u16 sGrovePalettes[13][16] =
+{
+    [6] = INCGFX_U16("data/tilesets/secondary/whispering_grove/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/whispering_grove/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/whispering_grove/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/whispering_grove/09.pal", ".gbapal"),
+};
+static const u16 sGroveBlocks[] = INCBIN_U16("data/tilesets/secondary/whispering_grove/metatiles.bin");
+static const u16 sGroveAttrs[] = INCBIN_U16("data/tilesets/secondary/whispering_grove/metatile_attributes.bin");
+
+const struct Tileset gTileset_WhisperingGrove =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = sGroveTiles,
+    .palettes = sGrovePalettes,
+    .metatiles = sGroveBlocks,
+    .metatileAttributes = sGroveAttrs,
+    .callback = InitTilesetAnim_WhisperingGrove,
+};

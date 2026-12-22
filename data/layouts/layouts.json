@@ -9334,6 +9334,17 @@
       "border_filepath": "data/layouts/Petalbrook_EchoChamber/border.bin",
       "blockdata_filepath": "data/layouts/Petalbrook_EchoChamber/map.bin",
       "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_WHISPERING_GROVE",
+      "name": "WhisperingGrove_Layout",
+      "width": 32,
+      "height": 28,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_WhisperingGrove",
+      "border_filepath": "data/layouts/WhisperingGrove/border.bin",
+      "blockdata_filepath": "data/layouts/WhisperingGrove/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

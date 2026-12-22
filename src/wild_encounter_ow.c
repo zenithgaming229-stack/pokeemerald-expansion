@@ -1701,7 +1701,12 @@ const struct ObjectEventTemplate TryGetObjectEventTemplateForOWE(const struct Ob
     u32 x = template->x;
     u32 y = template->y;
 
-    SetSpeciesInfoForOWE(&info, x, y);
+    // Fixed grove habitats have no grass encounter table. Roll once per
+    // spawn and carry the same shiny bit through the normal OWE battle.
+    if (gMapHeader.mapLayoutId == LAYOUT_WHISPERING_GROVE && speciesTemplate && levelTemplate)
+        info.isShiny = VarGet(VAR_GROVE_SHINY) || ComputePlayerShinyOdds(Random32(), READ_OTID_FROM_SAVE);
+    else
+        SetSpeciesInfoForOWE(&info, x, y);
     if (speciesTemplate)
         info.speciesId = speciesTemplate;
 

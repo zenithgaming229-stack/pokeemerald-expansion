@@ -185,6 +185,7 @@ OracleLab_Text_Choose:
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
 	lockall
+	goto_if_eq VAR_GROVE_STAGE, 7, Grove_Debrief
 	call_if_unset FLAG_SYS_POKEMON_GET, OracleLab_Select
 	bufferleadmonspeciesname STR_VAR_1
 	message LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
@@ -220,6 +221,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent::
 	lockall
+	goto_if_eq VAR_GROVE_STAGE, 9, Grove_Followup
 	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex
 	waitmovement 0
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex

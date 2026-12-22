@@ -5,6 +5,7 @@ LittlerootTown_MaysHouse_2F_MapScripts::
 	.byte 0
 
 LittlerootTown_MaysHouse_2F_OraclePhotoOnFrame:
+	map_script_2 VAR_GROVE_STAGE, 1, Grove_Wake
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 4, OraclePhoto_ResumeArrival
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 5, OraclePhoto_ResumeArrival
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 6, OraclePhoto_ResumeArrival

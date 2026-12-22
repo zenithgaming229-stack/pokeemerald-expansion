@@ -133,6 +133,7 @@ LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
 	return
 
 OracleLab_CheckInvitation:
+	goto_if_ne VAR_GROVE_STAGE, 0, OracleLab_NotYet
 	goto_if_lt VAR_LITTLEROOT_INTRO_STATE, 3, OracleLab_NotYet
 	goto_if_ge VAR_LITTLEROOT_TOWN_STATE, 3, OracleLab_NotYet
 	setvar VAR_TEMP_F, 1
@@ -173,6 +174,7 @@ OracleLab_Text_Invite:
 	.string "her lab for an expedition briefing.$"
 
 LittlerootTown_OnFrame:
+	map_script_2 VAR_GROVE_STAGE, 10, Grove_TestMenu
 	map_script_2 VAR_TEMP_F, 1, OracleLab_Invite
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 1, LittlerootTown_EventScript_ArrivalMale
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_ArrivalFemale
@@ -319,6 +321,7 @@ LittlerootTown_EventScript_GoodLuck::
 
 LittlerootTown_EventScript_NeedPokemonTriggerLeft::
 	lockall
+	goto_if_ne VAR_GROVE_STAGE, 0, Grove_NorthGuard
 	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinApproachPlayerLeft
 	waitmovement 0
 	call LittlerootTown_EventScript_DangerousWithoutPokemon
@@ -377,6 +380,7 @@ LittlerootTown_Movement_PushPlayerBackFromRoute:
 
 LittlerootTown_EventScript_NeedPokemonTriggerRight::
 	lockall
+	goto_if_ne VAR_GROVE_STAGE, 0, Grove_NorthGuard
 	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinApproachPlayerRight
 	waitmovement 0
 	call LittlerootTown_EventScript_DangerousWithoutPokemon

@@ -60,6 +60,7 @@ extern const u8 EventScript_ResetAllMapFlagsFrlg[];
 
 static void ClearFrontierRecord(void);
 static void WarpToStartingMap(void);
+static EWRAM_DATA bool8 sOracleLabStart = FALSE;
 static void ResetMiniGamesRecords(void);
 static void ResetItemFlags(void);
 static void ResetDexNav(void);
@@ -139,6 +140,10 @@ static void WarpToStartingMap(void)
 {
     if (IS_FRLG)
         SetWarpDestination(MAP_GROUP(MAP_PALLET_TOWN_PLAYERS_HOUSE_2F), MAP_NUM(MAP_PALLET_TOWN_PLAYERS_HOUSE_2F), WARP_ID_NONE, 6, 6);
+    else if (!sOracleLabStart && gSaveBlock2Ptr->playerGender == FEMALE)
+        SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F), MAP_NUM(MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F), WARP_ID_NONE, 5, 6);
+    else if (!sOracleLabStart)
+        SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F), MAP_NUM(MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F), WARP_ID_NONE, 3, 6);
     else
         SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN), WARP_ID_NONE, gSaveBlock2Ptr->playerGender == FEMALE ? 13 : 4, 10);
     WarpIntoMap();
@@ -160,7 +165,6 @@ void ResetMenuAndMonGlobals(void)
     ResetPokeblockScrollPositions();
 }
 
-static EWRAM_DATA bool8 sOracleLabStart = FALSE;
 
 void PrepareOracleLabStart(u8 gender)
 {
@@ -230,13 +234,20 @@ void NewGameInitData(void)
     {
         RunScriptImmediately(EventScript_ResetAllMapFlags);
         RunScriptImmediately(LittlerootTown_EventScript_InitOracleArrival);
-        // Use the town's existing invitation and lab warp so the clock,
-        // rival graphics, story flags and starter event initialise normally.
-        if (sOracleLabStart)
-        {
-            sOracleLabStart = FALSE;
-            VarSet(VAR_LITTLEROOT_INTRO_STATE, 7);
-        }
+        VarSet(VAR_LITTLEROOT_INTRO_STATE, 7);
+        VarSet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 2);
+        VarSet(VAR_LITTLEROOT_HOUSES_STATE_MAY, 2);
+        VarSet(VAR_LITTLEROOT_RIVAL_STATE, 3);
+        FlagSet(FLAG_SET_WALL_CLOCK);
+        FlagSet(FLAG_SYS_TV_HOME);
+        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE);
+        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1);
+        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2);
+        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM);
+        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM);
+        FlagClear(FLAG_HIDE_MAP_NAME_POPUP);
+        VarSet(VAR_GROVE_STAGE, sOracleLabStart ? 10 : 1);
+        sOracleLabStart = FALSE;
     }
 #if IS_FRLG
         StringCopy(gSaveBlock1Ptr->rivalName, rivalName);

@@ -24,6 +24,10 @@ LittlerootTown_MaysHouse_1F_EventScript_ShowRunningShoesManual::
 	return
 
 LittlerootTown_MaysHouse_1F_OnTransition:
+	checkplayergender
+	call_if_eq VAR_RESULT, FEMALE, Grove_HomeCheck
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, Grove_NeighborCheck
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 3, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToDoor
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 5, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToStairs
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 6, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToTV
@@ -46,6 +50,9 @@ LittlerootTown_MaysHouse_1F_EventScript_MoveMomToDoor::
 
 @ Many of the below scripts have no gender check because they assume youre in the correct house
 LittlerootTown_MaysHouse_1F_OnFrame:
+	map_script_2 VAR_TEMP_D, 1, Grove_Breakfast
+	map_script_2 VAR_TEMP_D, 2, Grove_Clue
+	map_script_2 VAR_TEMP_D, 3, Grove_Goodbye
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 3, LittlerootTown_MaysHouse_1F_EventScript_EnterHouseMovingIn
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 4, OraclePhoto_ResumeArrival
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 5, OraclePhoto_ResumeArrival
