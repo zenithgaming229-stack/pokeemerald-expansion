@@ -142,7 +142,9 @@
     "LittlerootTown_MaysHouse_2F",
     "LittlerootTown_ProfessorBirchsLab",
     "Petalbrook_EchoChamber",
-    "WhisperingGrove"
+    "WhisperingGrove",
+    "Petalbrook_Bookbinder",
+    "Petalbrook_Florist"
   ],
   "gMapGroup_IndoorOldale": [
     "OldaleTown_House1",

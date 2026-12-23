@@ -104,7 +104,7 @@
       "id": "LAYOUT_LITTLEROOT_TOWN",
       "name": "LittlerootTown_Layout",
       "width": 40,
-      "height": 20,
+      "height": 30,
       "primary_tileset": "gTileset_General",
       "secondary_tileset": "gTileset_Petalbrook",
       "border_filepath": "data/layouts/LittlerootTown/border.bin",
@@ -9344,6 +9344,28 @@
       "secondary_tileset": "gTileset_Petalbrook",
       "border_filepath": "data/layouts/WhisperingGrove/border.bin",
       "blockdata_filepath": "data/layouts/WhisperingGrove/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_PETALBROOK_BOOKBINDER",
+      "name": "Petalbrook_Bookbinder_Layout",
+      "width": 9,
+      "height": 7,
+      "primary_tileset": "gTileset_Building",
+      "secondary_tileset": "gTileset_RenHouse",
+      "border_filepath": "data/layouts/Petalbrook_Bookbinder/border.bin",
+      "blockdata_filepath": "data/layouts/Petalbrook_Bookbinder/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_PETALBROOK_FLORIST",
+      "name": "Petalbrook_Florist_Layout",
+      "width": 9,
+      "height": 7,
+      "primary_tileset": "gTileset_Building",
+      "secondary_tileset": "gTileset_HikariHouse",
+      "border_filepath": "data/layouts/Petalbrook_Florist/border.bin",
+      "blockdata_filepath": "data/layouts/Petalbrook_Florist/map.bin",
       "layout_version": "emerald"
     }
   ]

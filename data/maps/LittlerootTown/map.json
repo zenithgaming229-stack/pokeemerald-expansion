@@ -153,6 +153,20 @@
       "elevation": 0,
       "dest_map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
       "dest_warp_id": "0"
+    },
+    {
+      "x": 7,
+      "y": 23,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBROOK_BOOKBINDER",
+      "dest_warp_id": "0"
+    },
+    {
+      "x": 17,
+      "y": 23,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBROOK_FLORIST",
+      "dest_warp_id": "0"
     }
   ],
   "coord_events": [
