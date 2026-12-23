@@ -120,7 +120,7 @@ Grove_Entrance::
 	goto_if_eq VAR_GROVE_STAGE, 6, Grove_QuickScene
 	goto_if_set FLAG_SYS_POKEMON_GET, Grove_Enter
 	goto_if_ge VAR_GROVE_STAGE, 4, Grove_Enter
-	msgbox Grove_Block, MSGBOX_DEFAULT
+	msgbox Grove_TrailClosed, MSGBOX_DEFAULT
 	releaseall
 	end
 Grove_Enter:
@@ -138,8 +138,11 @@ Grove_Back::
 	waitstate
 	releaseall
 	end
+Grove_TownBoard::
+	msgbox Grove_EastSign, MSGBOX_SIGN
+	end
 Grove_Board::
-	msgbox Grove_Entry, MSGBOX_SIGN
+	msgbox Grove_WestSign, MSGBOX_SIGN
 	end
 Grove_BridgeSign::
 	msgbox Grove_Sign, MSGBOX_SIGN
@@ -367,6 +370,17 @@ Grove_Block:
 	.string "The northern trail is closed.\p"
 	.string "Check the houses by the square.\n"
 	.string "The forest path is east of town.$"
+Grove_EastSign:
+	.string "WHISPERING GROVE {RIGHT_ARROW}\n"
+	.string "Follow the stone path east.$"
+Grove_WestSign:
+	.string "{LEFT_ARROW} PETALBROOK\n"
+	.string "Follow the stone path west.\p"
+	.string "To reach the shrine, cross the\n"
+	.string "bridge and head north.$"
+Grove_TrailClosed:
+	.string "The grove trail is closed.\n"
+	.string "Check the houses by the square.$"
 Grove_Entry:
 	.string "WHISPERING GROVE\n"
 	.string "Survey trail beyond this point.\p"
