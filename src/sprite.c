@@ -317,7 +317,7 @@ void AnimateSprites(void)
 
 // Apply the deck profile to the player and their ground shadow. Camera tracking, grid
 // coordinates, scripted movement and jump offsets retain their usual values.
-static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
+static s32 ArchedBridgeLift(const struct Sprite *sprite)
 {
     // First half of the 64-pixel arch, mirrored at the crown.
     static const u8 rise[32] =
@@ -333,7 +333,18 @@ static s32 PetalbrookBridgeLift(const struct Sprite *sprite)
         || gObjectEvents[gPlayerAvatar.objectEventId].spriteId != gPlayerAvatar.spriteId)
         return 0;
 
-    SetSpritePosToMapCoords(MAP_OFFSET + 23, MAP_OFFSET + 10, &left, &top);
+    // Anchor at the first walkable tile, one row below the far rail.
+    switch (gMapHeader.mapLayoutId)
+    {
+    case LAYOUT_LITTLEROOT_TOWN:
+        SetSpritePosToMapCoords(MAP_OFFSET + 23, MAP_OFFSET + 10, &left, &top);
+        break;
+    case LAYOUT_WHISPERING_GROVE:
+        SetSpritePosToMapCoords(MAP_OFFSET + 13, MAP_OFFSET + 11, &left, &top);
+        break;
+    default:
+        return 0;
+    }
     x = (s16)(sprite->x - left);
     feet = (s16)(sprite->y - sprite->centerToCornerVecY - top);
     if (x <= -8 || x >= 71 || feet < 16 || feet > 32)
@@ -383,10 +394,10 @@ void BuildOamBuffer(void)
         {
             sprite->oam.x = sprite->x + sprite->x2 + sprite->centerToCornerVecX + gSpriteCoordOffsetX;
             sprite->oam.y = sprite->y + sprite->y2 + sprite->centerToCornerVecY + gSpriteCoordOffsetY;
-            if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN && gPlayerAvatar.spriteId < MAX_SPRITES
+            if (gPlayerAvatar.spriteId < MAX_SPRITES
                 && (index == gPlayerAvatar.spriteId
                     || (sprite->callback == UpdateShadowFieldEffect && sprite->data[0] == LOCALID_PLAYER)))
-                sprite->oam.y -= PetalbrookBridgeLift(&gSprites[gPlayerAvatar.spriteId]);
+                sprite->oam.y -= ArchedBridgeLift(&gSprites[gPlayerAvatar.spriteId]);
         }
         else
         {
