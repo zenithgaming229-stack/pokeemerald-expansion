@@ -54,6 +54,21 @@ static inline u16 GetBorderBlockAt(int x, int y)
 {
     const struct MapLayout *mapLayout = gMapHeader.mapLayout;
 
+    // The grove has no north/south connection. Repeat its two-row stream
+    // and both tree pairs in the camera margin, keeping the water in phase.
+    if (gMapHeader.mapLayoutId == LAYOUT_WHISPERING_GROVE
+        && (y < MAP_OFFSET || y >= MAP_OFFSET + mapLayout->height)
+        && x >= MAP_OFFSET + 10 && x <= MAP_OFFSET + 19)
+    {
+        s32 col = x - MAP_OFFSET;
+        s32 row = (y - MAP_OFFSET) & 1;
+
+        // Leave a grass verge between the offset trees and the normal border.
+        if (col == 10 || col == 19)
+            return 0x001 | MAPGRID_IMPASSABLE;
+        return mapLayout->map[row * mapLayout->width + col] | MAPGRID_IMPASSABLE;
+    }
+
     // Continue the forest river off both edges. The ordinary two-tile tree
     // border would otherwise close the channel. Only undefined border cells
     // reach this function, leaving Route 101 and collision handling intact.

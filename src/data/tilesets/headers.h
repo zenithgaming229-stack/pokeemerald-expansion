@@ -45,7 +45,7 @@ const struct Tileset gTileset_General =
 // Route 101 shares this bank so both edges remain valid during camera scrolls.
 // Keep the southern Oldale metatiles, their tile indices and palettes 9/10
 // identical to Petalburg. Petals occupy secondary tiles 387 through 390. Water uses 459 through 494.
-static const u32 sPetalbrookTiles[] = INCGFX_U32("data/tilesets/secondary/petalbrook/tiles.png", ".4bpp.fastSmol", "-num_tiles 499 -Wnum_tiles");
+static const u32 sPetalbrookTiles[] = INCGFX_U32("data/tilesets/secondary/petalbrook/tiles.png", ".4bpp.fastSmol", "-num_tiles 502 -Wnum_tiles");
 static const u16 sPetalbrookPalettes[][16] =
 {
     [0] = INCGFX_U16("data/tilesets/secondary/petalbrook/palettes/00.pal", ".gbapal"),
