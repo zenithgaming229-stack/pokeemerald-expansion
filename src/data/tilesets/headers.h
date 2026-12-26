@@ -1578,6 +1578,9 @@ static const u32 sRenHouseTiles[] = INCGFX_U32("data/tilesets/secondary/brook_re
 static const u16 sRenHousePalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_renhouse/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_renhouse/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_renhouse/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_renhouse/09.pal", ".gbapal"),
 };
 static const u16 sRenHouseBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_renhouse/metatiles.bin");
 static const u16 sRenHouseAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_renhouse/metatile_attributes.bin");
@@ -1597,6 +1600,9 @@ static const u32 sRenRoomTiles[] = INCGFX_U32("data/tilesets/secondary/brook_ren
 static const u16 sRenRoomPalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_renroom/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_renroom/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_renroom/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_renroom/09.pal", ".gbapal"),
 };
 static const u16 sRenRoomBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_renroom/metatiles.bin");
 static const u16 sRenRoomAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_renroom/metatile_attributes.bin");
@@ -1616,6 +1622,9 @@ static const u32 sHikariHouseTiles[] = INCGFX_U32("data/tilesets/secondary/brook
 static const u16 sHikariHousePalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_hikarihouse/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_hikarihouse/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_hikarihouse/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_hikarihouse/09.pal", ".gbapal"),
 };
 static const u16 sHikariHouseBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_hikarihouse/metatiles.bin");
 static const u16 sHikariHouseAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_hikarihouse/metatile_attributes.bin");
@@ -1635,6 +1644,9 @@ static const u32 sHikariRoomTiles[] = INCGFX_U32("data/tilesets/secondary/brook_
 static const u16 sHikariRoomPalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_hikariroom/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_hikariroom/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_hikariroom/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_hikariroom/09.pal", ".gbapal"),
 };
 static const u16 sHikariRoomBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_hikariroom/metatiles.bin");
 static const u16 sHikariRoomAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_hikariroom/metatile_attributes.bin");
@@ -1654,6 +1666,9 @@ static const u32 sSakuraLabTiles[] = INCGFX_U32("data/tilesets/secondary/brook_s
 static const u16 sSakuraLabPalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_sakuralab/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_sakuralab/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_sakuralab/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_sakuralab/09.pal", ".gbapal"),
 };
 static const u16 sSakuraLabBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_sakuralab/metatiles.bin");
 static const u16 sSakuraLabAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_sakuralab/metatile_attributes.bin");
@@ -1673,6 +1688,9 @@ static const u32 sSakuraLabTableTiles[] = INCGFX_U32("data/tilesets/secondary/br
 static const u16 sSakuraLabTablePalettes[13][16] =
 {
     [6] = INCGFX_U16("data/tilesets/secondary/brook_sakuralabtable/06.pal", ".gbapal"),
+    [7] = INCGFX_U16("data/tilesets/secondary/brook_sakuralabtable/07.pal", ".gbapal"),
+    [8] = INCGFX_U16("data/tilesets/secondary/brook_sakuralabtable/08.pal", ".gbapal"),
+    [9] = INCGFX_U16("data/tilesets/secondary/brook_sakuralabtable/09.pal", ".gbapal"),
 };
 static const u16 sSakuraLabTableBlocks[] = INCBIN_U16("data/tilesets/secondary/brook_sakuralabtable/metatiles.bin");
 static const u16 sSakuraLabTableAttrs[] = INCBIN_U16("data/tilesets/secondary/brook_sakuralabtable/metatile_attributes.bin");

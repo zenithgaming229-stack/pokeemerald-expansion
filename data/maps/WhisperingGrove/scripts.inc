@@ -197,6 +197,8 @@ Grove_Start::
 	playmoncry SPECIES_POOCHYENA, CRY_MODE_NORMAL
 	clearflag FLAG_TEMP_6
 	addobject LOCALID_GROVE_ASSISTANT
+	applymovement LOCALID_GROVE_ASSISTANT, Grove_AssistantApproach
+	waitmovement LOCALID_GROVE_ASSISTANT
 	msgbox Grove_AideText, MSGBOX_DEFAULT
 	closemessage
 	fadescreen FADE_TO_BLACK
@@ -473,3 +475,16 @@ Grove_FollowupText:
 	.string "SAKURA: Your first field report!\p"
 	.string "Keep that sketch of the flower.\n"
 	.string "It may turn up again.$"
+
+Grove_AssistantApproach:
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	face_right
+	step_end
