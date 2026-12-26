@@ -54,16 +54,30 @@ static inline u16 GetBorderBlockAt(int x, int y)
 {
     const struct MapLayout *mapLayout = gMapHeader.mapLayout;
 
-    // The shaded approach continues one cell into the non-walkable
-    // camera border. Keep both ends aligned with the two warp lanes.
+    // The forest trail is two cells wide. Extend its shaded ground into
+    // the camera margin and keep the surrounding tree pairs intact.
+    // The trigger tiles inside each map still handle the actual crossing.
     if (gMapHeader.mapLayoutId == LAYOUT_LITTLEROOT_TOWN
-        && x == MAP_OFFSET + mapLayout->width
-        && (y == MAP_OFFSET + 10 || y == MAP_OFFSET + 11))
-        return (0x3A6 + (y - MAP_OFFSET - 10)) | MAPGRID_IMPASSABLE;
+        && x >= MAP_OFFSET + mapLayout->width
+        && y >= MAP_OFFSET && y < MAP_OFFSET + mapLayout->height)
+    {
+        s32 col = x - MAP_OFFSET - mapLayout->width;
+        s32 row = y - MAP_OFFSET;
+        if (col < 2 && (row == 10 || row == 11))
+            return (0x3A6 + col) | MAPGRID_IMPASSABLE;
+        return (0x1D4 + 16 * (row & 1) + (col & 1)) | MAPGRID_IMPASSABLE;
+    }
+
     if (gMapHeader.mapLayoutId == LAYOUT_WHISPERING_GROVE
-        && x == MAP_OFFSET - 1
-        && (y == MAP_OFFSET + 20 || y == MAP_OFFSET + 21))
-        return (0x3A8 + (y - MAP_OFFSET - 20)) | MAPGRID_IMPASSABLE;
+        && x < MAP_OFFSET
+        && y >= MAP_OFFSET && y < MAP_OFFSET + mapLayout->height)
+    {
+        s32 col = MAP_OFFSET - 1 - x;
+        s32 row = y - MAP_OFFSET;
+        if (col < 2 && (row == 20 || row == 21))
+            return (0x3A8 + col) | MAPGRID_IMPASSABLE;
+        return (0x1D4 + 16 * (row & 1) + (1 - (col & 1))) | MAPGRID_IMPASSABLE;
+    }
 
     // The grove has no north/south connection. Repeat its two-row stream
     // and both tree pairs in the camera margin, keeping the water in phase.
