@@ -1,0 +1,51 @@
+name: Shiny Oracle test build
+
+on:
+  push:
+    branches: [petalbrook-grove]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shiny-oracle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout game source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install GBA build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev python3
+
+      - name: Compile Shiny Oracle
+        env:
+          GAME_VERSION: EMERALD
+          GAME_REVISION: 0
+          GAME_LANGUAGE: ENGLISH
+          COMPARE: 0
+        run: make -j"$(nproc)" -O all
+
+      - name: Prepare test build
+        run: |
+          test -s pokeemerald.gba
+          mkdir -p dist
+          cp pokeemerald.gba dist/ShinyOracle.gba
+          sha256sum dist/ShinyOracle.gba
+
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShinyOracle-${{ github.sha }}
+          path: dist/ShinyOracle.gba
+          if-no-files-found: error
+          retention-days: 3
