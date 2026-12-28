@@ -1696,7 +1696,7 @@ const struct Tileset gTileset_SakuraLab =
     .palettes = sSakuraLabPalettes,
     .metatiles = sSakuraLabBlocks,
     .metatileAttributes = sSakuraLabAttrs,
-    .callback = NULL,
+    .callback = InitTilesetAnim_SakuraLab,
 };
 
 static const u32 sSakuraLabTableTiles[] = INCGFX_U32("data/tilesets/secondary/brook_sakuralabtable/tiles.png", ".4bpp.fastSmol");
@@ -1721,6 +1721,6 @@ const struct Tileset gTileset_SakuraLabTable =
     .palettes = sSakuraLabTablePalettes,
     .metatiles = sSakuraLabTableBlocks,
     .metatileAttributes = sSakuraLabTableAttrs,
-    .callback = NULL,
+    .callback = InitTilesetAnim_SakuraLab,
 };
 

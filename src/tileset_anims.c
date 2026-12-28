@@ -743,6 +743,26 @@ void InitTilesetAnim_Petalbrook(void)
     sSecondaryTilesetAnimCallback = TilesetAnim_Petalbrook;
 }
 
+// Two reserved secondary BG tiles, shared by both Sakura laboratory layouts.
+static const u16 sSakuraMonitorAnim[] = INCBIN_U16("data/tilesets/secondary/brook_sakuralab/monitor_anim.bin");
+
+static void TilesetAnim_SakuraLab(u16 timer)
+{
+    if (timer % 16 == 0)
+    {
+        u32 frame = (timer / 16) % 4;
+        AppendTilesetAnimToBuffer(&sSakuraMonitorAnim[frame * 32],
+            (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(984)), 2 * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_SakuraLab(void)
+{
+    sSecondaryTilesetAnimCounter = 0;
+    sSecondaryTilesetAnimCounterMax = 64;
+    sSecondaryTilesetAnimCallback = TilesetAnim_SakuraLab;
+}
+
 void InitTilesetAnim_Petalburg(void)
 {
     sSecondaryTilesetAnimCounter = 0;
