@@ -14,8 +14,6 @@ struct SpeakerArt
 };
 
 #include "oracle_faces.h"
-#include <string.h>
-#include "oracle_hikari.h"
 
 #include "bg.h"
 #include "graphics.h"
@@ -218,8 +216,6 @@ static void ShowSpeakerPortrait(void)
     if (!art)
         art = GetSpeakerArt(gStringVar4, npc ? npc->graphicsId : NUM_OBJ_EVENT_GFX);
 
-    if (art == &sArtHikari)
-        art = HikariMood(gStringVar4);
     const u16 *colors;
     const u32 *tiles;
     if (art)
