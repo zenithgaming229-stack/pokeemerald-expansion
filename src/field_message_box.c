@@ -8,7 +8,6 @@
 #include "text_window.h"
 #include "script.h"
 #include "field_name_box.h"
-#include "oracle_speaker.h"
 
 static EWRAM_DATA u8 sFieldMessageBoxMode = 0;
 EWRAM_DATA u8 gWalkAwayFromSignpostTimer = 0;
@@ -18,7 +17,6 @@ static void StartDrawFieldMessage(void);
 
 void InitFieldMessageBox(void)
 {
-    ClearSpeakerPortrait();
     sFieldMessageBoxMode = FIELD_MESSAGE_BOX_HIDDEN;
     gTextFlags.canABSpeedUpPrint = FALSE;
     gTextFlags.useAlternateDownArrow = FALSE;
@@ -45,7 +43,6 @@ static void Task_DrawFieldMessage(u8 taskId)
     {
         u32 nameboxWinId = GetNameboxWindowId();
         DrawDialogueFrame(0, TRUE);
-        ShowSpeakerPortrait();
         if (nameboxWinId != WINDOW_NONE)
             DrawNamebox(nameboxWinId, NAME_BOX_BASE_TILE_NUM - NAME_BOX_BASE_TILES_TOTAL, TRUE);
         task->tState++;
@@ -132,8 +129,6 @@ bool8 ShowFieldMessageFromBuffer(void)
 
 static void ExpandStringAndStartDrawFieldMessage(const u8 *str, bool32 allowSkippingDelayWithButtonPress)
 {
-    // Preserve scripted speaker tokens before name expansion.
-    sPendingSpeaker = GetSpeakerArt(str, NUM_OBJ_EVENT_GFX);
     StringExpandPlaceholders(gStringVar4, str);
     TrySpawnNamebox(gStringVar4, NAME_BOX_BASE_TILE_NUM);
     AddTextPrinterForMessage(allowSkippingDelayWithButtonPress);
@@ -142,14 +137,12 @@ static void ExpandStringAndStartDrawFieldMessage(const u8 *str, bool32 allowSkip
 
 static void StartDrawFieldMessage(void)
 {
-    sPendingSpeaker = GetSpeakerArt(gStringVar4, NUM_OBJ_EVENT_GFX);
     AddTextPrinterForMessage(TRUE);
     CreateTask_DrawFieldMessage();
 }
 
 void HideFieldMessageBox(void)
 {
-    ClearSpeakerPortrait();
     DestroyTask_DrawFieldMessage();
     ClearDialogWindowAndFrame(0, TRUE);
     DestroyNamebox();
@@ -177,7 +170,6 @@ static void UNUSED ReplaceFieldMessageWithFrame(void)
 
 void StopFieldMessage(void)
 {
-    ClearSpeakerPortrait();
     DestroyTask_DrawFieldMessage();
     sFieldMessageBoxMode = FIELD_MESSAGE_BOX_HIDDEN;
 }
